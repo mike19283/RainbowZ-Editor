@@ -61,6 +61,9 @@
             this.button_camDown = new System.Windows.Forms.Button();
             this.button_connectAll = new System.Windows.Forms.Button();
             this.checkBox_editThis = new System.Windows.Forms.CheckBox();
+            this.button_mirrorX = new System.Windows.Forms.Button();
+            this.label_OverallConnections = new System.Windows.Forms.Label();
+            this.checkBox_relative = new System.Windows.Forms.CheckBox();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_x)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_y)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_xSize)).BeginInit();
@@ -78,7 +81,7 @@
             this.listBox_entities.ItemHeight = 24;
             this.listBox_entities.Location = new System.Drawing.Point(0, 0);
             this.listBox_entities.Name = "listBox_entities";
-            this.listBox_entities.Size = new System.Drawing.Size(410, 593);
+            this.listBox_entities.Size = new System.Drawing.Size(410, 615);
             this.listBox_entities.TabIndex = 0;
             this.listBox_entities.SelectedIndexChanged += new System.EventHandler(this.listBox_entities_SelectedIndexChanged);
             // 
@@ -257,6 +260,7 @@
             // 
             // groupBox2
             // 
+            this.groupBox2.Controls.Add(this.checkBox_relative);
             this.groupBox2.Controls.Add(this.radioButton_multiple);
             this.groupBox2.Controls.Add(this.radioButton_hidden);
             this.groupBox2.Controls.Add(this.radioButton_single);
@@ -270,7 +274,7 @@
             // radioButton_multiple
             // 
             this.radioButton_multiple.AutoSize = true;
-            this.radioButton_multiple.Location = new System.Drawing.Point(58, 65);
+            this.radioButton_multiple.Location = new System.Drawing.Point(23, 66);
             this.radioButton_multiple.Name = "radioButton_multiple";
             this.radioButton_multiple.Size = new System.Drawing.Size(61, 17);
             this.radioButton_multiple.TabIndex = 2;
@@ -281,7 +285,7 @@
             // radioButton_hidden
             // 
             this.radioButton_hidden.AutoSize = true;
-            this.radioButton_hidden.Location = new System.Drawing.Point(59, 42);
+            this.radioButton_hidden.Location = new System.Drawing.Point(23, 43);
             this.radioButton_hidden.Name = "radioButton_hidden";
             this.radioButton_hidden.Size = new System.Drawing.Size(59, 17);
             this.radioButton_hidden.TabIndex = 1;
@@ -292,7 +296,7 @@
             // radioButton_single
             // 
             this.radioButton_single.AutoSize = true;
-            this.radioButton_single.Location = new System.Drawing.Point(58, 19);
+            this.radioButton_single.Location = new System.Drawing.Point(22, 20);
             this.radioButton_single.Name = "radioButton_single";
             this.radioButton_single.Size = new System.Drawing.Size(54, 17);
             this.radioButton_single.TabIndex = 0;
@@ -421,12 +425,43 @@
             this.checkBox_editThis.UseVisualStyleBackColor = true;
             this.checkBox_editThis.CheckedChanged += new System.EventHandler(this.checkBox_editThis_CheckedChanged);
             // 
+            // button_mirrorX
+            // 
+            this.button_mirrorX.Location = new System.Drawing.Point(311, 7);
+            this.button_mirrorX.Name = "button_mirrorX";
+            this.button_mirrorX.Size = new System.Drawing.Size(75, 23);
+            this.button_mirrorX.TabIndex = 31;
+            this.button_mirrorX.Text = "Mirror X";
+            this.button_mirrorX.UseVisualStyleBackColor = true;
+            this.button_mirrorX.Click += new System.EventHandler(this.button_mirrorX_Click);
+            // 
+            // label_OverallConnections
+            // 
+            this.label_OverallConnections.AutoSize = true;
+            this.label_OverallConnections.Location = new System.Drawing.Point(441, 593);
+            this.label_OverallConnections.Name = "label_OverallConnections";
+            this.label_OverallConnections.Size = new System.Drawing.Size(108, 13);
+            this.label_OverallConnections.TabIndex = 32;
+            this.label_OverallConnections.Text = "Overall Connections: ";
+            // 
+            // checkBox_relative
+            // 
+            this.checkBox_relative.AutoSize = true;
+            this.checkBox_relative.Location = new System.Drawing.Point(95, 44);
+            this.checkBox_relative.Name = "checkBox_relative";
+            this.checkBox_relative.Size = new System.Drawing.Size(65, 17);
+            this.checkBox_relative.TabIndex = 3;
+            this.checkBox_relative.Text = "Relative";
+            this.checkBox_relative.UseVisualStyleBackColor = true;
+            // 
             // VerticalCameraEdit
             // 
             this.AcceptButton = this.button_apply;
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(604, 593);
+            this.ClientSize = new System.Drawing.Size(604, 615);
+            this.Controls.Add(this.label_OverallConnections);
+            this.Controls.Add(this.button_mirrorX);
             this.Controls.Add(this.checkBox_editThis);
             this.Controls.Add(this.button_connectAll);
             this.Controls.Add(this.button_camDown);
@@ -508,5 +543,8 @@
         private System.Windows.Forms.Button button_camDown;
         private System.Windows.Forms.Button button_connectAll;
         private System.Windows.Forms.CheckBox checkBox_editThis;
+        private System.Windows.Forms.Button button_mirrorX;
+        private System.Windows.Forms.Label label_OverallConnections;
+        private System.Windows.Forms.CheckBox checkBox_relative;
     }
 }

@@ -8,7 +8,7 @@ namespace Tilemap_editor
 {
     static class Version
     {
-        private static string versionString = "Version 0.427";
+        private static string versionString = "Version 0.574";
         public static string downloadLink = "https://github.com/mike19283/RainbowZ-Editor";
         public static bool badLink;
         private static string pasteLink = "https://pastebin.com/Mumr1Un7";

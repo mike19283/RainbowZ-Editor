@@ -50,7 +50,12 @@
             this.listBox_world.FormattingEnabled = true;
             this.listBox_world.ItemHeight = 24;
             this.listBox_world.Items.AddRange(new object[] {
-            "World 1"});
+            "World 1",
+            "World 2",
+            "World 3",
+            "World 4",
+            "World 5",
+            "World 6"});
             this.listBox_world.Location = new System.Drawing.Point(1, 0);
             this.listBox_world.Name = "listBox_world";
             this.listBox_world.Size = new System.Drawing.Size(120, 292);

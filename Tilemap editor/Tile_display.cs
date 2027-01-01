@@ -50,7 +50,7 @@ namespace Tilemap_editor
             
             //pictureBox_tiles.Image = new Bitmap("C:\\Users\\mikem\\OneDrive\\Pictures\\bananas.png");
 
-            columns = (thisLevel.tiles.Count - 1) / 8 + 1;
+            columns = (Global.tiles.Count - 1) / 8 + 1;
             pictureBox_tiles.Size = new Size(256, columns * 32);
             pictureBox_tiles1.Size = new Size(256, columns * 32);
             pictureBox_tiles2.Size = new Size(256, columns * 32);
@@ -62,6 +62,7 @@ namespace Tilemap_editor
 
             label_height_width.Text = form.autoWaterSize.ToString("X2");
 
+            timer_thisLevel.Enabled = true;
         }
 
 
@@ -95,6 +96,7 @@ namespace Tilemap_editor
             {
                 return;
             }
+            label_SelectedTileNum.Text = $"Selected Tile #: ({x.ToString("X2")}, {y.ToString("X2")}) / {testSelected.ToString("X2")}"; 
             selectedTileIndex = (int)testSelected | flips;
             DrawTileset(0, flips);
             //DrawTileset(selectedTileIndex);
@@ -108,7 +110,7 @@ namespace Tilemap_editor
                 {
                     for (int x = 0; x < 8; x++)
                     {
-                        if (start < thisLevel.tiles.Count)
+                        if (start < Global.tiles.Count)
                         {
                             Bitmap tile = thisLevel.GetTileByIndex(start | flips);
                             g.DrawImage(tile, x * 32, y * 32);
@@ -488,6 +490,7 @@ namespace Tilemap_editor
         {
             if (/*checkBox_displayLinks.Checked*/true)
             {
+
                 thisLevel.ReadAllConnections();
                 scanned = true;
                 autofill = "autofill";
@@ -691,8 +694,8 @@ namespace Tilemap_editor
         private void DrawTilesetPlatinum(int start, int flips = 0)
         {
             var width = 256;
-            var tempC = (thisLevel.tiles.Count - 1) / width + 1;
-            int count = thisLevel.tiles.Count, x = 0, y = 0;
+            var tempC = (Global.tiles.Count - 1) / width + 1;
+            int count = Global.tiles.Count, x = 0, y = 0;
 
 
             Bitmap bmp = new Bitmap(width * 32, tempC * 32 * 4);
@@ -743,6 +746,31 @@ namespace Tilemap_editor
         {
             tabControl_modes.SelectedIndex = tab;
             tabControl_modes_Click(0, new EventArgs());
+        }
+        public void SelectTile(int selected)
+        {
+            int flips = selected & 0xc000;
+            selectedTileIndex = (int)selected;
+            DrawTileset(0, flips);
+            //var curr = panel_tiles.VerticalScroll.Value;
+            var max = panel_tiles.VerticalScroll.Maximum;
+            checkBox_xFlip.Checked = (flips & 0x4000) == 0x4000;
+            checkBox_yFlip.Checked = (flips & 0x8000) == 0x8000;
+            int index = selected & 0x3fff;
+            int thisColumn = index / 8;
+            panel_tiles.VerticalScroll.Value = thisColumn * 32;
+            panel_tiles.Refresh();
+            //panel_tiles.VerticalScroll.Refresh();
+        }
+
+        private void button_refreshPhysics_Click(object sender, EventArgs e)
+        {
+            DrawTileset(0);
+        }
+
+        private void timer_thisLevel_Tick(object sender, EventArgs e)
+        {
+            thisLevel = form.thisLevel;
         }
     }
     public class CopyHistory

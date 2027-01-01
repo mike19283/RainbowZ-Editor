@@ -1,5 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="..\packages\Microsoft.Diagnostics.Tracing.TraceEvent.3.0.2\build\Microsoft.Diagnostics.Tracing.TraceEvent.props" Condition="Exists('..\packages\Microsoft.Diagnostics.Tracing.TraceEvent.3.0.2\build\Microsoft.Diagnostics.Tracing.TraceEvent.props')" />
+  <Import Project="..\packages\Microsoft.CodeAnalysis.Analyzers.3.3.3\build\Microsoft.CodeAnalysis.Analyzers.props" Condition="Exists('..\packages\Microsoft.CodeAnalysis.Analyzers.3.3.3\build\Microsoft.CodeAnalysis.Analyzers.props')" />
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
@@ -27,6 +29,8 @@
     <IsWebBootstrapper>false</IsWebBootstrapper>
     <UseApplicationTrust>false</UseApplicationTrust>
     <BootstrapperEnabled>true</BootstrapperEnabled>
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <PlatformTarget>AnyCPU</PlatformTarget>
@@ -35,8 +39,8 @@
     <Optimize>false</Optimize>
     <OutputPath>bin\Debug\</OutputPath>
     <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
+    <ErrorReport>queue</ErrorReport>
+    <WarningLevel>1</WarningLevel>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <PlatformTarget>AnyCPU</PlatformTarget>
@@ -52,25 +56,27 @@
     <ApplicationIcon>portrait_qTR_icon - Copy.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="System" />
-    <Reference Include="System.Core" />
-    <Reference Include="System.Xml.Linq" />
-    <Reference Include="System.Data.DataSetExtensions" />
-    <Reference Include="Microsoft.CSharp" />
-    <Reference Include="System.Data" />
-    <Reference Include="System.Deployment" />
-    <Reference Include="System.Drawing" />
-    <Reference Include="System.Net.Http" />
-    <Reference Include="System.Windows.Forms" />
-    <Reference Include="System.Xml" />
-  </ItemGroup>
-  <ItemGroup>
+    <Compile Include="AddDixie.cs" />
+    <Compile Include="ASM.cs" />
+    <Compile Include="Audio.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Audio.Designer.cs">
+      <DependentUpon>Audio.cs</DependentUpon>
+    </Compile>
     <Compile Include="Banana.cs" />
     <Compile Include="BananaEdit.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="BananaEdit.Designer.cs">
       <DependentUpon>BananaEdit.cs</DependentUpon>
+    </Compile>
+    <Compile Include="BananaPattern.cs" />
+    <Compile Include="BananaPatternEdit.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="BananaPatternEdit.Designer.cs">
+      <DependentUpon>BananaPatternEdit.cs</DependentUpon>
     </Compile>
     <Compile Include="BossEditorr.cs">
       <SubType>Form</SubType>
@@ -99,6 +105,15 @@
     <Compile Include="CopyrightEdit.Designer.cs">
       <DependentUpon>CopyrightEdit.cs</DependentUpon>
     </Compile>
+    <Compile Include="CrocPointEdit.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="CrocPointEdit.Designer.cs">
+      <DependentUpon>CrocPointEdit.cs</DependentUpon>
+    </Compile>
+    <Compile Include="CrocPointEdit.GnawtyWheel.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Custom Percent.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -117,7 +132,14 @@
     <Compile Include="DKCLevel.Entity.cs" />
     <Compile Include="DKCLevel.Entrance.cs" />
     <Compile Include="DKCLevel.ExportImport.cs" />
+    <Compile Include="DKCLevel.Physics.cs" />
     <Compile Include="DKCLevel.Tile.cs" />
+    <Compile Include="Ending.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Ending.Designer.cs">
+      <DependentUpon>Ending.cs</DependentUpon>
+    </Compile>
     <Compile Include="Entity.Animation.cs" />
     <Compile Include="Entity.cs" />
     <Compile Include="EntityEdit.cs">
@@ -126,11 +148,32 @@
     <Compile Include="EntityEdit.Designer.cs">
       <DependentUpon>EntityEdit.cs</DependentUpon>
     </Compile>
+    <Compile Include="EntityEdit.Mario.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="EntityEditor.Cannon.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="EntityEditor.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="EntityEditor.Designer.cs">
       <DependentUpon>EntityEditor.cs</DependentUpon>
+    </Compile>
+    <Compile Include="EntityEditor.Token.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="EntityEditor8fEdit.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="EntityEditor8fEdit.Designer.cs">
+      <DependentUpon>EntityEditor8fEdit.cs</DependentUpon>
+    </Compile>
+    <Compile Include="EntityEditor97Options.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="EntityEditor97Options.Designer.cs">
+      <DependentUpon>EntityEditor97Options.cs</DependentUpon>
     </Compile>
     <Compile Include="EntityEditVertical.cs">
       <SubType>Form</SubType>
@@ -138,12 +181,22 @@
     <Compile Include="EntityEditVertical.Designer.cs">
       <DependentUpon>EntityEditVertical.cs</DependentUpon>
     </Compile>
+    <Compile Include="EntityEditVertical.Mario.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="EntityEdit_Pointer.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="EntityEdit_Pointer.Designer.cs">
+      <DependentUpon>EntityEdit_Pointer.cs</DependentUpon>
+    </Compile>
     <Compile Include="EntityEdit_ScriptEdi.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="EntityEdit_ScriptEdi.Designer.cs">
       <DependentUpon>EntityEdit_ScriptEdi.cs</DependentUpon>
     </Compile>
+    <Compile Include="EntityPath.cs" />
     <Compile Include="Entrance.cs" />
     <Compile Include="Entrances.cs">
       <SubType>Form</SubType>
@@ -157,10 +210,20 @@
     <Compile Include="EntranceStyle.Designer.cs">
       <DependentUpon>EntranceStyle.cs</DependentUpon>
     </Compile>
+    <Compile Include="EventManager.cs" />
+    <Compile Include="ExitSelect.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ExitSelect.Designer.cs">
+      <DependentUpon>ExitSelect.cs</DependentUpon>
+    </Compile>
     <Compile Include="Form1.Autofill.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Form1.BananaMouse.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Form1.CharacterFlip.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Form1.cs">
@@ -168,6 +231,9 @@
     </Compile>
     <Compile Include="Form1.Designer.cs">
       <DependentUpon>Form1.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Form1.EmuLaunch.cs">
+      <SubType>Form</SubType>
     </Compile>
     <Compile Include="Form1.EntityMouse.cs">
       <SubType>Form</SubType>
@@ -197,11 +263,18 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Global.cs" />
+    <Compile Include="GnawtyWheel.cs" />
     <Compile Include="HexEditor.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="HexEditor.Designer.cs">
       <DependentUpon>HexEditor.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ImageImporter.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ImageImporter.Designer.cs">
+      <DependentUpon>ImageImporter.cs</DependentUpon>
     </Compile>
     <Compile Include="Init Script Editor.cs">
       <SubType>Form</SubType>
@@ -251,17 +324,36 @@
     <Compile Include="KongAttributes.Designer.cs">
       <DependentUpon>KongAttributes.cs</DependentUpon>
     </Compile>
+    <Compile Include="KongFamilyViewer.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="KongFamilyViewer.Designer.cs">
+      <DependentUpon>KongFamilyViewer.cs</DependentUpon>
+    </Compile>
     <Compile Include="LayerControl.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="LayerControl.Designer.cs">
       <DependentUpon>LayerControl.cs</DependentUpon>
     </Compile>
+    <Compile Include="LevelIDDisplay.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="LevelIDDisplay.Designer.cs">
+      <DependentUpon>LevelIDDisplay.cs</DependentUpon>
+    </Compile>
+    <Compile Include="OverworldEdit - Level.cs" />
     <Compile Include="LevelAttributes.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="LevelAttributes.Designer.cs">
       <DependentUpon>LevelAttributes.cs</DependentUpon>
+    </Compile>
+    <Compile Include="MapCoords.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MapCoords.Designer.cs">
+      <DependentUpon>MapCoords.cs</DependentUpon>
     </Compile>
     <Compile Include="Music Picker.cs">
       <SubType>Form</SubType>
@@ -269,17 +361,32 @@
     <Compile Include="Music Picker.Designer.cs">
       <DependentUpon>Music Picker.cs</DependentUpon>
     </Compile>
+    <Compile Include="MusicImporter.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MusicImporter.Designer.cs">
+      <DependentUpon>MusicImporter.cs</DependentUpon>
+    </Compile>
     <Compile Include="ObjectFunctions.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="ObjectFunctions.Designer.cs">
       <DependentUpon>ObjectFunctions.cs</DependentUpon>
     </Compile>
-    <Compile Include="OverworldEditor.cs">
+    <Compile Include="OverworldAdvanced.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="OverworldEditor.Designer.cs">
-      <DependentUpon>OverworldEditor.cs</DependentUpon>
+    <Compile Include="OverworldAdvanced.Designer.cs">
+      <DependentUpon>OverworldAdvanced.cs</DependentUpon>
+    </Compile>
+    <Compile Include="OverworldEdit.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="OverworldEdit.Designer.cs">
+      <DependentUpon>OverworldEdit.cs</DependentUpon>
+    </Compile>
+    <Compile Include="OverworldEdit.Mouse.cs">
+      <SubType>Form</SubType>
     </Compile>
     <Compile Include="Palette_AddToBookmarks.cs">
       <SubType>Form</SubType>
@@ -317,6 +424,8 @@
     <Compile Include="PerilsRandomTerrain.Designer.cs">
       <DependentUpon>PerilsRandomTerrain.cs</DependentUpon>
     </Compile>
+    <Compile Include="PhysicsTile.cs" />
+    <Compile Include="PixelFont.cs" />
     <Compile Include="PlatformPath.cs" />
     <Compile Include="Popup.cs">
       <SubType>Form</SubType>
@@ -333,6 +442,12 @@
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="RainbowSerialize.cs" />
+    <Compile Include="RelatedLevelPicker.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="RelatedLevelPicker.Designer.cs">
+      <DependentUpon>RelatedLevelPicker.cs</DependentUpon>
+    </Compile>
     <Compile Include="Restore.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -346,19 +461,36 @@
       <DependentUpon>RestoreBackup.cs</DependentUpon>
     </Compile>
     <Compile Include="ROM.ApplyBins.cs" />
+    <Compile Include="ROM.Audio.cs" />
     <Compile Include="ROM.Autofill.cs" />
     <Compile Include="ROM.cs" />
     <Compile Include="ROM.DrawImage.cs" />
+    <Compile Include="ROM.FullSave.cs" />
     <Compile Include="ROM.Level.cs" />
     <Compile Include="ROM.NewObjectMapPointers.cs" />
+    <Compile Include="ROM.ObjectMapType.cs" />
     <Compile Include="ROM.Objects.cs" />
     <Compile Include="ROM.Offsets.cs" />
     <Compile Include="ROM.Palette.cs" />
+    <Compile Include="ROM.ROMFiles.cs" />
     <Compile Include="ROM.Sprites.cs" />
     <Compile Include="ROM.Text.cs" />
     <Compile Include="ROM.Tilemap.cs" />
     <Compile Include="ROM.Tiles.cs" />
+    <Compile Include="Saves.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Saves.Designer.cs">
+      <DependentUpon>Saves.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Search.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Search.Designer.cs">
+      <DependentUpon>Search.cs</DependentUpon>
+    </Compile>
     <Compile Include="SNESChar.cs" />
+    <Compile Include="StagePath.cs" />
     <Compile Include="StageSections.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -394,11 +526,20 @@
     <Compile Include="Tile_display.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Tile_display.Custom.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Tile_display.Designer.cs">
       <DependentUpon>Tile_display.cs</DependentUpon>
     </Compile>
     <Compile Include="Tile_display.Water.cs">
       <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="TypeSelect.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="TypeSelect.Designer.cs">
+      <DependentUpon>TypeSelect.cs</DependentUpon>
     </Compile>
     <Compile Include="Version.cs" />
     <Compile Include="VerticalCamera.cs" />
@@ -421,8 +562,14 @@
     <Compile Include="WorldTerminator.Designer.cs">
       <DependentUpon>WorldTerminator.cs</DependentUpon>
     </Compile>
+    <EmbeddedResource Include="Audio.resx">
+      <DependentUpon>Audio.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="BananaEdit.resx">
       <DependentUpon>BananaEdit.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="BananaPatternEdit.resx">
+      <DependentUpon>BananaPatternEdit.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="BossEditorr.resx">
       <DependentUpon>BossEditorr.cs</DependentUpon>
@@ -436,11 +583,17 @@
     <EmbeddedResource Include="CopyrightEdit.resx">
       <DependentUpon>CopyrightEdit.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="CrocPointEdit.resx">
+      <DependentUpon>CrocPointEdit.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Custom Percent.resx">
       <DependentUpon>Custom Percent.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="DixieSpritePlace.resx">
       <DependentUpon>DixieSpritePlace.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Ending.resx">
+      <DependentUpon>Ending.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="EntityEdit.resx">
       <DependentUpon>EntityEdit.cs</DependentUpon>
@@ -448,8 +601,17 @@
     <EmbeddedResource Include="EntityEditor.resx">
       <DependentUpon>EntityEditor.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="EntityEditor8fEdit.resx">
+      <DependentUpon>EntityEditor8fEdit.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="EntityEditor97Options.resx">
+      <DependentUpon>EntityEditor97Options.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="EntityEditVertical.resx">
       <DependentUpon>EntityEditVertical.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="EntityEdit_Pointer.resx">
+      <DependentUpon>EntityEdit_Pointer.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="EntityEdit_ScriptEdi.resx">
       <DependentUpon>EntityEdit_ScriptEdi.cs</DependentUpon>
@@ -460,11 +622,17 @@
     <EmbeddedResource Include="EntranceStyle.resx">
       <DependentUpon>EntranceStyle.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="ExitSelect.resx">
+      <DependentUpon>ExitSelect.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Form1.resx">
       <DependentUpon>Form1.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="HexEditor.resx">
       <DependentUpon>HexEditor.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ImageImporter.resx">
+      <DependentUpon>ImageImporter.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Init Script Editor.resx">
       <DependentUpon>Init Script Editor.cs</DependentUpon>
@@ -484,20 +652,35 @@
     <EmbeddedResource Include="KongAttributes.resx">
       <DependentUpon>KongAttributes.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="KongFamilyViewer.resx">
+      <DependentUpon>KongFamilyViewer.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="LayerControl.resx">
       <DependentUpon>LayerControl.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="LevelAttributes.resx">
       <DependentUpon>LevelAttributes.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="LevelIDDisplay.resx">
+      <DependentUpon>LevelIDDisplay.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="MapCoords.resx">
+      <DependentUpon>MapCoords.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Music Picker.resx">
       <DependentUpon>Music Picker.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="MusicImporter.resx">
+      <DependentUpon>MusicImporter.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="ObjectFunctions.resx">
       <DependentUpon>ObjectFunctions.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="OverworldEditor.resx">
-      <DependentUpon>OverworldEditor.cs</DependentUpon>
+    <EmbeddedResource Include="OverworldAdvanced.resx">
+      <DependentUpon>OverworldAdvanced.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="OverworldEdit.resx">
+      <DependentUpon>OverworldEdit.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Palette_Editor.resx">
       <DependentUpon>Palette_Editor.cs</DependentUpon>
@@ -527,11 +710,20 @@
       <DependentUpon>Resources.resx</DependentUpon>
       <DesignTime>True</DesignTime>
     </Compile>
+    <EmbeddedResource Include="RelatedLevelPicker.resx">
+      <DependentUpon>RelatedLevelPicker.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Restore.resx">
       <DependentUpon>Restore.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="RestoreBackup.resx">
       <DependentUpon>RestoreBackup.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Saves.resx">
+      <DependentUpon>Saves.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Search.resx">
+      <DependentUpon>Search.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="StageSections.resx">
       <DependentUpon>StageSections.cs</DependentUpon>
@@ -548,6 +740,9 @@
     <EmbeddedResource Include="Tile_display.resx">
       <DependentUpon>Tile_display.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="TypeSelect.resx">
+      <DependentUpon>TypeSelect.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="VerticalCameraEdit.resx">
       <DependentUpon>VerticalCameraEdit.cs</DependentUpon>
     </EmbeddedResource>
@@ -557,6 +752,7 @@
     <EmbeddedResource Include="WorldTerminator.resx">
       <DependentUpon>WorldTerminator.cs</DependentUpon>
     </EmbeddedResource>
+    <None Include="packages.config" />
     <None Include="Properties\Settings.settings">
       <Generator>PublicSettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
@@ -590,5 +786,28 @@
       <Install>false</Install>
     </BootstrapperPackage>
   </ItemGroup>
+  <ItemGroup>
+    <Analyzer Include="..\packages\Microsoft.CodeAnalysis.Analyzers.3.3.3\analyzers\dotnet\cs\Microsoft.CodeAnalysis.Analyzers.dll" />
+    <Analyzer Include="..\packages\Microsoft.CodeAnalysis.Analyzers.3.3.3\analyzers\dotnet\cs\Microsoft.CodeAnalysis.CSharp.Analyzers.dll" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.ComponentModel.Composition" />
+    <Reference Include="System.ComponentModel.Composition.Registration" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\Microsoft.CodeAnalysis.Analyzers.3.3.3\build\Microsoft.CodeAnalysis.Analyzers.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.CodeAnalysis.Analyzers.3.3.3\build\Microsoft.CodeAnalysis.Analyzers.props'))" />
+    <Error Condition="!Exists('..\packages\Microsoft.CodeAnalysis.Analyzers.3.3.3\build\Microsoft.CodeAnalysis.Analyzers.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.CodeAnalysis.Analyzers.3.3.3\build\Microsoft.CodeAnalysis.Analyzers.targets'))" />
+    <Error Condition="!Exists('..\packages\Microsoft.Diagnostics.Tracing.TraceEvent.3.0.2\build\Microsoft.Diagnostics.Tracing.TraceEvent.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.Diagnostics.Tracing.TraceEvent.3.0.2\build\Microsoft.Diagnostics.Tracing.TraceEvent.props'))" />
+  </Target>
+  <Import Project="..\packages\Microsoft.CodeAnalysis.Analyzers.3.3.3\build\Microsoft.CodeAnalysis.Analyzers.targets" Condition="Exists('..\packages\Microsoft.CodeAnalysis.Analyzers.3.3.3\build\Microsoft.CodeAnalysis.Analyzers.targets')" />
 </Project>

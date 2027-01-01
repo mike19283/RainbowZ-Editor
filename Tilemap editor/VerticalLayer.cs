@@ -15,6 +15,16 @@ namespace Tilemap_editor
         ROM rom;
         public List<Entity> entities;
 
+        public VerticalLayer(int index, DKCLevel level, ROM rom)
+        {
+            this.level = level;
+            this.rom = rom;
+            this.index = index;
+            firstEntity = 0;
+            lastEntity = 5;
+            entities = GetEntities();
+
+        }
         public VerticalLayer (int index, DKCLevel level, ROM rom, int address)
         {
             this.address = address;
@@ -31,6 +41,7 @@ namespace Tilemap_editor
             nextFirst = rom.Read8(address + 6);
             nextLast  = rom.Read8(address + 7);
         }
+
         public void GetEntities_ ()
         {
             entities = GetEntities();
@@ -70,7 +81,22 @@ namespace Tilemap_editor
             {
                 int address = i;
                 var temp = new Entity(address, rom, level, true, this.index);
+
                 @return.Add(temp);
+                if (rom.Read16(address) == 5)
+                {
+                    int setAddress = 0xbd0000 + rom.Read16(address + 6) + 8;
+                    while (rom.Read16(setAddress) != 0)
+                    {
+                        var setEntity = new Entity(setAddress, rom, level, true, this.index);
+                        setEntity.setEntity = true;
+                        @return.Add(setEntity);
+
+                        setAddress += 8;
+                    }
+
+                }
+
             }
 
             return @return;

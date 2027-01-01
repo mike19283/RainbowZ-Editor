@@ -37,6 +37,7 @@ namespace Tilemap_editor
         public int prevPointerAddress;
         public int pointerAddress;
         public int nextPointerAddress;
+        public int absoluteIndex;
         ROM rom;
         public int index;
         int xLvlStart;
@@ -51,6 +52,17 @@ namespace Tilemap_editor
             yEnd = yStart;
 
             vConnections.Add(new VConnection(connection));
+            this.rom = rom;
+
+        }
+        public VerticalCamera(int xStart, int yStart, int xEnd, int yEnd, List<VConnection> connections, ROM rom)
+        {
+            this.xStart = xStart;            
+            this.yStart = yStart;
+            this.xEnd = xEnd;
+            this.yEnd = yEnd;
+
+            this.vConnections = connections;
             this.rom = rom;
 
         }
@@ -69,6 +81,7 @@ namespace Tilemap_editor
             this.nextPointerAddress = nextPointerAddress;
             this.prevPointer = prevPointer;
             this.prevPointerAddress = prevPointerAddress;
+            absoluteIndex = ((pointerAddress & 0xffff) - offset) / 2;
 
 
             int i = 0;
@@ -76,17 +89,28 @@ namespace Tilemap_editor
             int thisPointer = FindAddress();
             int nextP = rom.Read16(nextPointer + offset + 0xb80000);
 
+
             xStart = rom.Read16(address + 0);
             yStart = rom.Read16(address + 3);
             xEnd = rom.Read8(address + 2) * 4 + xStart;
             yEnd = rom.Read8(address + 5) * 4 + yStart;
             xSize = (xEnd - xStart) / 4;
             ySize = (yEnd - yStart) / 4;
+            int connectionIndex = 0;
+
 
             for (int z = thisPointer + 6; z < nextP; z++)
             {
-                //types.Add(rom.Read8(0xb80000 + z + offset));
                 int addr = 0xb80000 + z + offset;
+                if (level.levelCode == 0x6d && index == 0x13)
+                {
+                    //b8342e
+                    if (addr >= 0xb8b423)
+                    {
+                        break;
+                    }
+                }
+                //types.Add(rom.Read8(0xb80000 + z + offset));
                 int param = rom.Read8(addr);
                 int connection = param;
                 string direction = "LRUD";
@@ -146,6 +170,7 @@ namespace Tilemap_editor
                 relative = isRelative;
                 VConnection vConnection = new VConnection(direction, connection, relative, hidden, multiple, level);
                 vConnection.cameraIndex = index;
+                vConnection.connectionIndex = connectionIndex++;
                 if (isRelative)
                 {
 
@@ -279,6 +304,22 @@ namespace Tilemap_editor
         }
         public void WriteCamToROM()
         {
+            for (int j = 0; j < vConnections.Count; j++)
+            {
+                if (!vConnections[j].relative)
+                {
+                    int camIndex = vConnections[j].nextIndex;
+                    vConnections[j].nextIndex = level.verticalCameras[camIndex].absoluteIndex;
+                }
+
+                //string key = $"{index.ToString("X")},{j.ToString("X")}";
+                //if (level.vCamAbsolute.ContainsKey(key))
+                //{
+                //    int absDest = level.vCamAbsolute[key];
+                //    vConnections[j].nextIndex = level.verticalCameras[absDest].absoluteIndex;
+                //}
+            }
+
             var arr = GetBytes();
             rom.WriteArrToROM(arr, address);
 
@@ -396,6 +437,8 @@ namespace Tilemap_editor
 
                 if (!param.relative)
                 {
+                    int absIndex = vConnections.IndexOf(param);
+                    // Get index from abs
                     @return.Add((byte)param.nextIndex);
                 }
                 if (param.hidden)
@@ -455,6 +498,11 @@ namespace Tilemap_editor
             yStart += dy;
             yEnd += dy;
         }
+        public VerticalCamera Clone()
+        {
+            VerticalCamera @return = new VerticalCamera(xStart, yStart, xEnd, yEnd, vConnections, rom);
+            return @return;
+        }
 
 
     }
@@ -469,6 +517,7 @@ namespace Tilemap_editor
         public int nextIndex;
         DKCLevel thisLevel;
         public int cameraIndex;
+        public int connectionIndex;
 
         public VConnection(string direction, int connection, bool relative, bool hidden, bool multiple, DKCLevel thisLevel)
         {

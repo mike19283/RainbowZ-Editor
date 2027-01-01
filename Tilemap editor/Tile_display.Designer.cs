@@ -34,6 +34,7 @@ namespace Tilemap_editor
             this.components = new System.ComponentModel.Container();
             this.tabControl_modes = new System.Windows.Forms.TabControl();
             this.tabPage1 = new System.Windows.Forms.TabPage();
+            this.button_refreshPhysics = new System.Windows.Forms.Button();
             this.label5 = new System.Windows.Forms.Label();
             this.button_exportMapchip = new System.Windows.Forms.Button();
             this.checkBox_yFlip = new System.Windows.Forms.CheckBox();
@@ -89,13 +90,17 @@ namespace Tilemap_editor
             this.button_getLinks = new System.Windows.Forms.Button();
             this.label1 = new System.Windows.Forms.Label();
             this.tabPage_water = new System.Windows.Forms.TabPage();
+            this.label10 = new System.Windows.Forms.Label();
             this.label_height_width = new System.Windows.Forms.Label();
             this.button_waterSet = new System.Windows.Forms.Button();
             this.label9 = new System.Windows.Forms.Label();
             this.numericUpDown_size = new System.Windows.Forms.NumericUpDown();
+            this.tabPage_custom = new System.Windows.Forms.TabPage();
+            this.button_flipHorizontally = new System.Windows.Forms.Button();
             this.timer_previewTimer = new System.Windows.Forms.Timer(this.components);
             this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
-            this.label10 = new System.Windows.Forms.Label();
+            this.timer_thisLevel = new System.Windows.Forms.Timer(this.components);
+            this.label_SelectedTileNum = new System.Windows.Forms.Label();
             this.tabControl_modes.SuspendLayout();
             this.tabPage1.SuspendLayout();
             this.panel_tiles.SuspendLayout();
@@ -114,6 +119,7 @@ namespace Tilemap_editor
             this.groupBox2.SuspendLayout();
             this.tabPage_water.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_size)).BeginInit();
+            this.tabPage_custom.SuspendLayout();
             this.SuspendLayout();
             // 
             // tabControl_modes
@@ -124,6 +130,7 @@ namespace Tilemap_editor
             this.tabControl_modes.Controls.Add(this.tabPage_highlight);
             this.tabControl_modes.Controls.Add(this.tabPage_autofill);
             this.tabControl_modes.Controls.Add(this.tabPage_water);
+            this.tabControl_modes.Controls.Add(this.tabPage_custom);
             this.tabControl_modes.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tabControl_modes.Location = new System.Drawing.Point(0, 0);
             this.tabControl_modes.Name = "tabControl_modes";
@@ -134,6 +141,8 @@ namespace Tilemap_editor
             // 
             // tabPage1
             // 
+            this.tabPage1.Controls.Add(this.label_SelectedTileNum);
+            this.tabPage1.Controls.Add(this.button_refreshPhysics);
             this.tabPage1.Controls.Add(this.label5);
             this.tabPage1.Controls.Add(this.button_exportMapchip);
             this.tabPage1.Controls.Add(this.checkBox_yFlip);
@@ -147,6 +156,16 @@ namespace Tilemap_editor
             this.tabPage1.Text = "Regular";
             this.tabPage1.UseVisualStyleBackColor = true;
             // 
+            // button_refreshPhysics
+            // 
+            this.button_refreshPhysics.Location = new System.Drawing.Point(195, 29);
+            this.button_refreshPhysics.Name = "button_refreshPhysics";
+            this.button_refreshPhysics.Size = new System.Drawing.Size(98, 25);
+            this.button_refreshPhysics.TabIndex = 8;
+            this.button_refreshPhysics.Text = "Refresh physics";
+            this.button_refreshPhysics.UseVisualStyleBackColor = true;
+            this.button_refreshPhysics.Click += new System.EventHandler(this.button_refreshPhysics_Click);
+            // 
             // label5
             // 
             this.label5.AutoSize = true;
@@ -158,7 +177,7 @@ namespace Tilemap_editor
             // 
             // button_exportMapchip
             // 
-            this.button_exportMapchip.Location = new System.Drawing.Point(185, 8);
+            this.button_exportMapchip.Location = new System.Drawing.Point(195, 3);
             this.button_exportMapchip.Name = "button_exportMapchip";
             this.button_exportMapchip.Size = new System.Drawing.Size(98, 23);
             this.button_exportMapchip.TabIndex = 6;
@@ -745,6 +764,17 @@ namespace Tilemap_editor
             this.tabPage_water.Text = "Water";
             this.tabPage_water.UseVisualStyleBackColor = true;
             // 
+            // label10
+            // 
+            this.label10.AutoSize = true;
+            this.label10.Location = new System.Drawing.Point(31, 19);
+            this.label10.Name = "label10";
+            this.label10.Size = new System.Drawing.Size(246, 52);
+            this.label10.TabIndex = 4;
+            this.label10.Text = "This will auto draw a coral passageway for you\r\nbased on where you click and drag" +
+    " your mouse.\r\nSetting the height/width changes the size of the\r\npassageway. This" +
+    " is only available in water stages.\r\n";
+            // 
             // label_height_width
             // 
             this.label_height_width.AutoSize = true;
@@ -798,21 +828,43 @@ namespace Tilemap_editor
             0,
             0});
             // 
+            // tabPage_custom
+            // 
+            this.tabPage_custom.Controls.Add(this.button_flipHorizontally);
+            this.tabPage_custom.Location = new System.Drawing.Point(4, 22);
+            this.tabPage_custom.Name = "tabPage_custom";
+            this.tabPage_custom.Size = new System.Drawing.Size(307, 470);
+            this.tabPage_custom.TabIndex = 6;
+            this.tabPage_custom.Text = "Custom";
+            this.tabPage_custom.UseVisualStyleBackColor = true;
+            // 
+            // button_flipHorizontally
+            // 
+            this.button_flipHorizontally.Location = new System.Drawing.Point(83, 33);
+            this.button_flipHorizontally.Name = "button_flipHorizontally";
+            this.button_flipHorizontally.Size = new System.Drawing.Size(117, 23);
+            this.button_flipHorizontally.TabIndex = 0;
+            this.button_flipHorizontally.Text = "Flip horizonatally";
+            this.button_flipHorizontally.UseVisualStyleBackColor = true;
+            this.button_flipHorizontally.Click += new System.EventHandler(this.button_flipHorizontally_Click);
+            // 
             // timer_previewTimer
             // 
             this.timer_previewTimer.Interval = 1000;
             this.timer_previewTimer.Tick += new System.EventHandler(this.timer_previewTimer_Tick);
             // 
-            // label10
+            // timer_thisLevel
             // 
-            this.label10.AutoSize = true;
-            this.label10.Location = new System.Drawing.Point(31, 19);
-            this.label10.Name = "label10";
-            this.label10.Size = new System.Drawing.Size(246, 52);
-            this.label10.TabIndex = 4;
-            this.label10.Text = "This will auto draw a coral passageway for you\r\nbased on where you click and drag" +
-    " your mouse.\r\nSetting the height/width changes the size of the\r\npassageway. This" +
-    " is only available in water stages.\r\n";
+            this.timer_thisLevel.Tick += new System.EventHandler(this.timer_thisLevel_Tick);
+            // 
+            // label_SelectedTileNum
+            // 
+            this.label_SelectedTileNum.AutoSize = true;
+            this.label_SelectedTileNum.Location = new System.Drawing.Point(13, 452);
+            this.label_SelectedTileNum.Name = "label_SelectedTileNum";
+            this.label_SelectedTileNum.Size = new System.Drawing.Size(85, 13);
+            this.label_SelectedTileNum.TabIndex = 9;
+            this.label_SelectedTileNum.Text = "Selected Tile #: ";
             // 
             // Tile_display
             // 
@@ -855,6 +907,7 @@ namespace Tilemap_editor
             this.tabPage_water.ResumeLayout(false);
             this.tabPage_water.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_size)).EndInit();
+            this.tabPage_custom.ResumeLayout(false);
             this.ResumeLayout(false);
 
         }
@@ -925,5 +978,10 @@ namespace Tilemap_editor
         private Label label_height_width;
         private Button button_waterSet;
         private Label label10;
+        private Button button_refreshPhysics;
+        private TabPage tabPage_custom;
+        private Button button_flipHorizontally;
+        private Timer timer_thisLevel;
+        private Label label_SelectedTileNum;
     }
 }
