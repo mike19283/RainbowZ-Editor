@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
 using System.Text;
@@ -10,14 +11,18 @@ namespace Tilemap_editor
 {
     public partial class Form1
     {
+        Stopwatch debugStopwatch = new Stopwatch();
+
         Point startEntity;
         int indexEntity = -1;
         int times = 0;
+        int timesRefill = 10;
         Entity entityMouse;
         Bitmap screenCopy;
         int layerIndex = 0;
         Bitmap heldImage = new Bitmap(1,1);
         Bitmap ogLevelBitmap;
+        int debugTime = 0;
 
         public void MouseDownEntity (object sender, MouseEventArgs e)
         {
@@ -75,6 +80,10 @@ namespace Tilemap_editor
             else if (editVerticalList.Count != 0)
             {
                 editVerticalList[layerIndex].SelectEntity(entityIndexVertical);
+                editVerticalList[layerIndex].TopMost = true;
+                editVerticalList[layerIndex].TopMost = false;
+                this.TopMost = true;
+                this.TopMost = false;
             }
             mouseDown = true;
             times = 0;
@@ -171,11 +180,25 @@ namespace Tilemap_editor
                 label_end.Text = $"({entityMouse.x.ToString("X")},{entityMouse.y.ToString("X")})";
 
 
-                if (true || heldImage != null)
+                if ((true || heldImage != null) && times-- <= 0)
                 {
+                    Console.Write(debugTime.ToString() + " " + debugStopwatch.ElapsedTicks.ToString());
+                    times = timesRefill;
                     Bitmap tempCopy = (Bitmap)screenCopy.Clone();
-                    Bitmap tempBmp = entityMouse.DrawEntity(tempCopy, this);
+                    Bitmap tempBmp = entityMouse.DrawEntity(tempCopy, this, checkBox_drawHitboxes.Checked);
                     SetImage(tempBmp);
+                    if (debugTime == 0)
+                    {
+                        debugStopwatch.Start();
+                    }
+                    if (debugTime == 15)
+                    {
+                        debugStopwatch.Stop();
+                    }
+
+
+                    debugTime++;
+
                 }
 
 
@@ -200,7 +223,7 @@ namespace Tilemap_editor
         {
             if (thisLevel == null || pictureBox_tilemap.Image == null || !radioButton_editEntities.Checked)
                 return;
-            if (mouseDown && false)
+            if (mouseDown & false)
             {
                 Cursor.Current = Cursors.Default;
                 if (edit != null)
@@ -228,9 +251,12 @@ namespace Tilemap_editor
 
             }
 
-            mouseDown = false;
+            if (mouseDown)
+                DrawScreen();
 
-            DrawScreen();
+
+            mouseDown = false;
+            
 
         }
 
@@ -292,7 +318,7 @@ namespace Tilemap_editor
             {
                 foreach (var entity in thisLevel.entities)
                 {
-                    bmp = entity.DrawEntity(bmp, this);
+                    bmp = entity.DrawEntity(bmp, this, checkBox_drawHitboxes.Checked);
                 }
                 for (int i = 0; i < thisLevel.verticalLayers.Count; i++)
                 {
@@ -300,13 +326,28 @@ namespace Tilemap_editor
                     bmp = layer.DrawLayer(bmp);
                     foreach (var entity in layer.entities)
                     {
-                        bmp = entity.DrawEntity(bmp, this);
+                        bmp = entity.DrawEntity(bmp, this, checkBox_drawHitboxes.Checked);
                     }
                 }
 
             }
             return bmp;
 
+        }
+        private void DisplayRunningProcesses()
+        {
+            // Get all running processes
+            Process[] processes = Process.GetProcesses();
+
+            string str = "";
+
+            // Display process information in a ListBox
+            foreach (Process process in processes)
+            {
+                str += $"{process.ProcessName} (PID: {process.Id})\n";
+            }
+            Clipboard.Clear();
+            Clipboard.SetText(str);
         }
     }
 }

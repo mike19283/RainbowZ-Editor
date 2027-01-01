@@ -26,6 +26,7 @@ namespace Tilemap_editor
                         cameraEdit.Close();
                     cameraEdit = new CameraEdit(thisLevel, rom, this);
                     cameraEdit.Show();
+                    AddSaveHotkeyToAll(cameraEdit);
                 }
                 else
                 {
@@ -34,6 +35,7 @@ namespace Tilemap_editor
                         VerticalCameraEdit.Close();
                     VerticalCameraEdit = new VerticalCameraEdit(thisLevel, rom, this);
                     VerticalCameraEdit.Show();
+                    AddSaveHotkeyToAll(VerticalCameraEdit);
 
                 }
             }
@@ -99,6 +101,8 @@ namespace Tilemap_editor
                         if (edit != null)
                             edit.Close();
                     }
+                    AddSaveHotkeyToAll(edit);
+
                 }
                 else
                 {
@@ -117,6 +121,11 @@ namespace Tilemap_editor
                         if (edit != null)
                             edit.Close();
                     }
+                    foreach (var ctrl in editVerticalList)
+                    {
+                        AddSaveHotkeyToAll(ctrl);
+
+                    }
 
                 }
             }
@@ -128,7 +137,7 @@ namespace Tilemap_editor
 
         private void radioButton_editBananas_CheckedChanged(object sender, EventArgs e)
         {
-            if (thisLevel == null || thisLevel.levelCode >= 0xf0)
+            if (thisLevel == null || thisLevel.levelCode >= 0xf0 || thisLevel.bananas.Count == 0)
                 return;
 
             if (radioButton_editBananas.Checked)
@@ -139,6 +148,7 @@ namespace Tilemap_editor
                 bananaEdit = new BananaEdit(thisLevel, rom, this);
                 if (bananaEdit != null)
                     bananaEdit.Show();
+                AddSaveHotkeyToAll(bananaEdit);
             }
             else
             {
@@ -159,6 +169,7 @@ namespace Tilemap_editor
                     entranceEdit.Close();
                 entranceEdit = new Entrances(thisLevel, rom, this);
                 entranceEdit.Show();
+                AddSaveHotkeyToAll(entranceEdit);
             }
             else
             {
@@ -190,6 +201,8 @@ namespace Tilemap_editor
                 pathEdit.Text = $"Platform edit: {i - 1}";
                 pathEdits.Add(pathEdit);
                 pathEdit.Show();
+                AddSaveHotkeyToAll(pathEdit);
+
             }
         }
 

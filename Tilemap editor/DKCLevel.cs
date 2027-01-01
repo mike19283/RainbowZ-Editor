@@ -41,15 +41,14 @@ namespace Tilemap_editor
 					xFlipTiles = new List<Bitmap>(),
 					yFlipTiles = new List<Bitmap>(),
 					xyFlipTiles = new List<Bitmap>();
-		public Tile_display te;
-		public List<byte> meta;
+		public static Tile_display te;
+		public static List<byte> meta;
 
 		public int[] tilemap1;
 		public int[,] tilemap;
 		public int tilemapOffset;
 		public int tilemapSize;
         List<byte[]> chars = new List<byte[]>();
-		public List<Bitmap> tiles;
 		public static string lvlInfoP = "public Dictionary<string,int> Palette = new Dictionary<string,int> ()\n{\n";
 		public static string lvlInfoC = "public Dictionary<string,int> Chars = new Dictionary<string,int> ()\n{\n";
 		public static string lvlInfoM = "public Dictionary<string,int> Meta = new Dictionary<string,int> ()\n{\n";
@@ -68,6 +67,9 @@ namespace Tilemap_editor
         public int entityMapOffset;
         public List<LevelAndCode> relatedLevels = new List<LevelAndCode>();
         public int extraEntitiesAvailable = 0;
+        public int extraEntitiesAddress = 0;
+        public int extraEntitiesFinalAddress = 0;
+        public List<int> availableSetAddresses;
         public Dictionary<int, byte[]> pathArray = new Dictionary<int, byte[]>();
         //62 - 8ea2
         public Dictionary<int, int> sizeByPlatform = new Dictionary<int, int>()
@@ -82,6 +84,9 @@ namespace Tilemap_editor
         public bool trackBool = true;
         public List<int> pathAddresses = new List<int>();
         public int cameraOffset;
+        public static byte[] tempDecompressed = null;
+        public static bool bulk = false;
+
 
         public DKCLevel(string lvlName, ROM rom, Form1 form, bool entityLayers)
         {
@@ -92,7 +97,7 @@ namespace Tilemap_editor
 
             relatedLevels = rom.GetRelatedLevels(lvlName);
 
-
+            ReadBananaPatternsFromROM();
             Entity.counter = 0;
             rom.tile_vram = new List<byte[]>();
             entities = new List<Entity>();
@@ -103,6 +108,14 @@ namespace Tilemap_editor
 
 
             levelCode = rom.levelCodeByString[lvlName];
+            if (Global.levelCode == 0)
+            {
+                Global.levelCode = levelCode;
+            }
+            if (levelCode == 0xd4)
+            {
+
+            }
             // Forest BG
             if (levelCode == 0xf0)
             {
@@ -113,7 +126,7 @@ namespace Tilemap_editor
                 lvlXBoundEnd = 0xd91700;
                 chars = ReadEveryChar();
                 meta = rom.ReadSubArray(0xd9a3c0, 0x24a * 0x20, rom.rom.ToArray()).ToList();
-                tiles = ReadTileFromMeta();
+                Global.tiles = ReadTileFromMeta();
                 metaSize = 0x249;
 
                 if (te != null)
@@ -141,7 +154,8 @@ namespace Tilemap_editor
                 lvlXBoundEnd = 0xda0100;
                 chars = ReadEveryChar();
                 meta = rom.ReadSubArray(0xdabf00, metaSize * 0x20, rom.rom.ToArray()).ToList();
-                tiles = ReadTileFromMeta();
+                Global.tiles = ReadTileFromMeta();
+                
 
                 if (te != null)
                 {
@@ -168,7 +182,7 @@ namespace Tilemap_editor
                 lvlXBoundEnd = 0xe03836;
                 chars = ReadEveryChar();
                 meta = rom.ReadSubArray(0xe0aad6, metaSize * 0x20, rom.rom.ToArray()).ToList();
-                tiles = ReadTileFromMeta();
+                Global.tiles = ReadTileFromMeta();
 
                 if (te != null)
                 {
@@ -196,7 +210,8 @@ namespace Tilemap_editor
             tilesetOffset = rom.TilesetIndex(tilesetIndex, levelCode);
             //lvlInfoC += $"[\"{lvlName}\"] = 0x{tilesetOffset.ToString("X")},\n";
 
-            var tempDecompressed = rom.GetDecompressedTiles(tilesetOffset);
+            if (tempDecompressed == null)
+                tempDecompressed = rom.GetDecompressedTiles(tilesetOffset);
             if (levelCode == 0x68)
             {
                 tempDecompressed = rom.ReadSubArray(0x0f0000, 0x8500, rom.rom.ToArray());
@@ -204,6 +219,7 @@ namespace Tilemap_editor
             //decompressedChars = rom.GetDecompressedTiles(tilesetOffset);
 
             headerIndex = rom.headerIndex[lvlName];
+            GetPhysicsArray();
             GetInfo(headerIndex);
             levelTheme = rom.levelThemes[headerIndex];
 
@@ -268,18 +284,19 @@ namespace Tilemap_editor
                 //metaSize = 0x180;
             }
             //metaSize = 0x800;
-            List<byte> wtrcode = new List<byte> { 0xbf, 0xde, 0x3e, 0x22 };
+            List<byte> wtrcode = new List<byte> { 0xbf, 0xde, 0x3e, 0x22, 0xa6 };
             if (wtrcode.Contains((byte)levelCode))
                 metatilesetBank = 0x10;
             else
                 metatilesetBank = upper16Offset & 0xff;
 
             var metaOffset = (metatilesetBank << 16) | (lower16Meta << 0);
-            meta = rom.ReadSubArray(metaOffset, metaSize * 0x20, rom.rom.ToArray()).ToList();
+            if (meta == null)
+                meta = rom.ReadSubArray(metaOffset, metaSize * 0x20, rom.rom.ToArray()).ToList();
             //lvlInfoM += $"[\"{lvlName}\"] = 0x{metaOffset.ToString("X")},\n";
             //lvlInfoMS += $"[\"{lvlName}\"] = 0x{metaSize.ToString("X")},\n";
 
-            tiles = ReadTileFromMeta();
+            Global.tiles = ReadTileFromMeta();
 
             if (Global.mod && levelCode == 0xc)
             {
@@ -290,7 +307,7 @@ namespace Tilemap_editor
                 lvlXBoundStart = 0x450000;
                 lvlXBoundEnd = 0x452000;
                 meta = rom.ReadSubArray(0x45b000, 0x24a0, rom.rom.ToArray()).ToList();
-                tiles = ReadTileFromMeta();
+                Global.tiles = ReadTileFromMeta();
 
                 //var rawTilemap = rom.ReadSubArray(tilemapOffset, tilemapSize, rom.rom.ToArray());
                 //tilemapOffset = 0x450000;
@@ -306,7 +323,7 @@ namespace Tilemap_editor
                 lvlXBoundStart = 0x460000;
                 lvlXBoundEnd = 0x4629e0;
                 meta = rom.ReadSubArray(0x463000, 0x3da0, rom.rom.ToArray()).ToList();
-                tiles = ReadTileFromMeta();
+                Global.tiles = ReadTileFromMeta();
 
                 //var rawTilemap = rom.ReadSubArray(tilemapOffset, tilemapSize, rom.rom.ToArray());
                 //tilemapOffset = 0x450000;
@@ -322,7 +339,7 @@ namespace Tilemap_editor
                 lvlXBoundStart = 0x470000;
                 lvlXBoundEnd = 0x4718c0;
                 meta = rom.ReadSubArray(0x473000, 0x3300, rom.rom.ToArray()).ToList();
-                tiles = ReadTileFromMeta();
+                Global.tiles = ReadTileFromMeta();
 
                 //var rawTilemap = rom.ReadSubArray(tilemapOffset, tilemapSize, rom.rom.ToArray());
                 //tilemapOffset = 0x450000;
@@ -337,25 +354,25 @@ namespace Tilemap_editor
                 decompressedChars = rom.GetDecompressedTiles(0xd58fc0);
                 chars = ReadEveryChar();
                 meta = rom.ReadSubArray(0xd9a3c0, 0x24a * 0x20, rom.rom.ToArray()).ToList();
-                tiles = ReadTileFromMeta();
+                Global.tiles = ReadTileFromMeta();
 
                 //var rawTilemap = rom.ReadSubArray(tilemapOffset, tilemapSize, rom.rom.ToArray());
                 //tilemapOffset = 0x450000;
                 //tilemapSize = 0x1f00;
 
             }
-            if (te != null)
-            {
-                te.Close();
-                te.DialogResult = DialogResult.OK;
-            }
 
             // Kingizor test compression
-            decompressedChars = decompressedChars.Take(chars.Count * 0x20).ToArray();
+            //decompressedChars = decompressedChars.Take(chars.Count * 0x20).ToArray();
             //Global.SaveArray(decompressedChars, "chars");
-            te = new Tile_display(this, rom, form);
 
-            te.Show();
+            if (te == null)
+            {
+                te = new Tile_display(this, rom, form);
+
+                te.Show();
+
+            }
 
             if (entityLayers && rom.IsVertical(levelCode))
             {
@@ -373,7 +390,6 @@ namespace Tilemap_editor
             //var x = Global.Read16(1, arr);
             tilemap1 = LoadTilemap();
 
-
             rom.ObjectParse();
             entities = ScanObjectMap();
             entrances = GetEntrancesByLevel();
@@ -382,7 +398,7 @@ namespace Tilemap_editor
             bananas = ReadBananaMap();
             platformPaths = GetTrackPaths();
             verticalCameras = GetVerticalCameras();
-
+            bulk = false;
             // Save level code so we can scan the object maps of related levels
             int tempLvlCode = levelCode;
 
@@ -405,7 +421,9 @@ namespace Tilemap_editor
 
         public void ShowTileEdit()
         {
-            te.Show();
+            if (!te.Visible)
+                te.Show();
+            //te.TopMost = true;
         }
 
         private void RewriteLayers(string lvlName, ROM rom)
@@ -520,6 +538,8 @@ namespace Tilemap_editor
 
                     tilemapOffset = rom.allTilemapOffsets[lvlName];
                     //tilemapOffset = lvlXBoundStart;
+                    int offset = ((upper16Offset & 0xff) << 16) | lower16Offset;
+                    tilemapOffset = offset + (lvlXBoundStart & 0xffff);
                 }
                 catch
                 {
@@ -569,6 +589,11 @@ namespace Tilemap_editor
 
             //var size = 0x20;
             var rawTilemap = rom.ReadSubArray(tilemapOffset, tilemapSize, rom.rom.ToArray());
+            if (levelCode == 0xca)
+            {
+                int tilemapWidth = 0x100;
+                rawTilemap = rom.ReadVerticalBonusTilemapArr(tilemapOffset, tilemapSize, tilemapWidth);
+            }
 			List<int> @return = new List<int>();
 
 			if (rom.IsVertical(levelCode))
@@ -611,6 +636,10 @@ namespace Tilemap_editor
 			int setsOfRows = tm.Length / 0x80;
 
 			int width = 0x40;
+            if (levelCode == 0xca)
+            {
+                width = 0x8;
+            }
 			int height = tm.Length;
 			// Array has 2 bytes per tile
 			height /= 2;
@@ -620,15 +649,15 @@ namespace Tilemap_editor
 			int[,] @return = new int[width, setsOfRows];
 
 			int offset = 0;
-			for (int y = 0; y < setsOfRows; y++)
-			{
-				for (int x = 0; x < width; x++)
-				{
-					int pointer = Global.Read16(offset, tm);
-					@return[x, y] = pointer;
-					offset += 2;
-				}
-			}
+            for (int y = 0; y < setsOfRows; y++)
+            {
+                for (int x = 0; x < width; x++)
+                {
+                    int pointer = Global.Read16(offset, tm);
+                    @return[x, y] = pointer;
+                    offset += 2;
+                }
+            } 
 
 			return @return;
 
@@ -763,6 +792,24 @@ namespace Tilemap_editor
 		//private List<byte> 
 		public List<Bitmap> ReadTileFromMeta()
 		{
+            string ind = headerIndex.ToString("x") + " " + paletteOffset.ToString("x");
+            if (Global.tiles != null)
+            {
+                //return Global.tiles;
+            }
+            if (Global.tileDictionary.ContainsKey(ind))
+            {
+                Color clr = Global.tileDictionary[ind][0].GetPixel(0, 0);
+                if (clr.ToArgb() == Global.transparentClr.ToArgb())
+                {
+                    return Global.tileDictionary[ind];
+                }
+                else
+                {
+                    //Global.transparentClr = clr;
+                }
+            }
+
             byte[] m = meta.ToArray();
 			List<Bitmap> @return = new List<Bitmap>();
 
@@ -819,15 +866,16 @@ namespace Tilemap_editor
 
 			}
 
-
+            Global.tileDictionary[ind] = @return;
 			return @return;
 
 		}
-		public Bitmap ReDrawTilemap(bool showGrid)
+		public Bitmap ReDrawTilemap(bool showGrid, bool drawTiles = true)
 		{
 			int width = tilemap.GetLength(0), height = tilemap.GetLength(1);
 			Bitmap bmp = new Bitmap(width * 32, height * 32);
 
+            
 			using (Graphics g = Graphics.FromImage(bmp))
 			{
 				for (int y = 0; y < height; y++)
@@ -835,7 +883,7 @@ namespace Tilemap_editor
 					for (int x = 0; x < width; x++)
 					{
 						int pointer = tilemap[x, y];
-						Bitmap tile = GetTileByIndex(pointer);
+						Bitmap tile = GetTileByIndex(pointer, drawTiles);
 						g.DrawImage(tile, x * 32, y * 32);
 						if (showGrid)
 						{
@@ -891,7 +939,7 @@ namespace Tilemap_editor
 
 			return @return;
         }
-		public Bitmap GetTileByIndex(int index)
+		public Bitmap GetTileByIndex(int index, bool drawTiles = true)
 		{
             try
             {
@@ -899,25 +947,65 @@ namespace Tilemap_editor
                 bool xFlip = (index & 0x4000) > 0,
                      yFlip = (index & 0x8000) > 0;
                 // Clone so we leave our array untouched
-                Bitmap bmp = (Bitmap)tiles[index & 0x3ff].Clone();
+                int tileIndex = index & 0x3ff;
+                Bitmap bmp;
+                if (drawTiles)
+                {
+                    bmp = (Bitmap)Global.tiles[tileIndex].Clone();
+                }
+                else
+                {
+                    bmp = new Bitmap(32, 32);
+                }
+                bmp = GetPhysicsByTile(tileIndex, bmp);
                 if (xFlip)
                     bmp.RotateFlip(RotateFlipType.RotateNoneFlipX);
                 if (yFlip)
                     bmp.RotateFlip(RotateFlipType.RotateNoneFlipY);
                 return bmp;
             }
-            catch
+            catch (Exception ex)
             {
                 if (Global.firstError)
                 {
-                    MessageBox.Show("Error", "WARNING", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show(ex.Message, "WARNING", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     Global.firstError = false;
                 }
                 return new Bitmap(32, 32);
             }
 		}
 
-		public byte[] GameTilemap()
+        public static Bitmap FlipHorizontal(Bitmap original)
+        {
+            Bitmap flipped = new Bitmap(original.Width, original.Height);
+
+            for (int y = 0; y < original.Height; y += original.Width)
+            {
+                for (int x = 0; x < original.Width / 2; x++)
+                {
+                    flipped.SetPixel(original.Width - 1 - x, y, original.GetPixel(x, y));
+                }
+            }
+
+            return flipped;
+        }
+
+        public static Bitmap FlipVertical(Bitmap original)
+        {
+            Bitmap flipped = new Bitmap(original.Width, original.Height);
+
+            for (int y = 0; y < original.Height; y++)
+            {
+                for (int x = 0; x < original.Width; x++)
+                {
+                    flipped.SetPixel(x, original.Height - 1 - y, original.GetPixel(x, y));
+                }
+            }
+
+            return flipped;
+        }
+
+        public byte[] GameTilemap()
         {
 			int w = tilemap.GetLength(0), h = tilemap.GetLength(1);
 			byte[] arr = new byte[w * h * 2];
@@ -1196,11 +1284,6 @@ namespace Tilemap_editor
             {
                 WriteEntrancesToROM();
             }
-            if (Global.writeCameras)
-            {
-                WriteCamerasToROM();
-                WriteVcamsToROM();
-            }
             if (Global.writeBananas)
             {
                 WriteBananasToROM();
@@ -1209,12 +1292,19 @@ namespace Tilemap_editor
             {
                 WritePathsToROM();
             }
-            //WriteLayersToROM();
 
-            if (Global.writeEntities)
+            if (Global.writeEntities && Global.writeEntitiesTemp)
             {
                 WriteObjectsToROM();
+                WriteLayersToROM();
+
             }
+            if (Global.writeCameras)
+            {
+                WriteCamerasToROM();
+                WriteVcamsToROM();
+            }
+            Global.writeEntitiesTemp = true;
             // Reset static vars
             Entity.counter = 0;
 			Entrance.counter = 0;
@@ -1280,6 +1370,20 @@ namespace Tilemap_editor
                     @return.AddRange(cam.GetCaneraAsBytes());
                 }
             }
+            else
+            {
+                byte[] splBytes = Encoding.ASCII.GetBytes("Split").ToArray();
+                foreach (var cam in verticalCameras)
+                {
+                    @return.Add((byte)(cam.pointerAddress >> 0));
+                    @return.Add((byte)(cam.pointerAddress >> 8));
+                    @return.Add((byte)(cam.pointerAddress >> 16));
+                    int val = cam.offset + cam.pointer + 0xb80000;
+                    @return.Add((byte)(val >> 0));
+                    @return.Add((byte)(val >> 8));
+                    @return.AddRange(splBytes);
+                }
+            }
 
             return @return.ToArray();
         }
@@ -1296,8 +1400,10 @@ namespace Tilemap_editor
         public byte[] GetEntrancesAsFile()
         {
             List<byte> @return = new List<byte>();
-            foreach (var entr in entrances)
+
+            foreach (var entr in entrances.Where(e => e.lvlCode == levelCode))
             {
+
                 @return.Add((byte)(entr.address >> 16));
                 @return.Add((byte)(entr.address >> 8));
                 @return.Add((byte)(entr.address >> 0));
@@ -1371,6 +1477,55 @@ namespace Tilemap_editor
         {
 
         }
-        
-	}
+        public void Refresh()
+        {
+            //Global.bananaPatterns = null;
+            Global.tiles = null;
+            palette = null;
+            if (te != null)
+            {
+                te.Close();
+            }
+            te = null;
+            meta = null;
+            tempDecompressed = null;
+        }
+        public static void RefreshLoad()
+        {
+            Global.bananaPatterns = null;
+            Global.tiles = null;
+            //palette = null;
+            if (te != null)
+            {
+                //5te.Hide();
+                //te.DialogResult = DialogResult.OK;
+            }
+            te = null;
+            meta = null;
+            tempDecompressed = null;
+        }
+        public void RefreshImport()
+        {
+            Global.tiles = null;
+            //palette = null;
+            if (te != null)
+            {
+                //5te.Hide();
+                //te.DialogResult = DialogResult.OK;
+            }
+            te = null;
+            meta = null;
+            tempDecompressed = null;
+        }
+        public void LoadTilesGlobally(List<string> lvls)
+        {
+            foreach (var lvl in lvls)
+            {
+                var p = rom.ReadPalette(rom.paletteOffset[lvl], 8, 16);
+
+            }
+
+        }
+
+    }
 }

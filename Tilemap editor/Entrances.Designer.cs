@@ -29,6 +29,7 @@ namespace Tilemap_editor
         /// </summary>
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
             this.listBox_entities = new System.Windows.Forms.ListBox();
             this.numericUpDown_entranceX = new System.Windows.Forms.NumericUpDown();
             this.numericUpDown_entranceY = new System.Windows.Forms.NumericUpDown();
@@ -41,6 +42,7 @@ namespace Tilemap_editor
             this.optionsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.bindCheckpointsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.bind11ToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.timer1 = new System.Windows.Forms.Timer(this.components);
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_entranceX)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_entranceY)).BeginInit();
             this.menuStrip1.SuspendLayout();
@@ -152,16 +154,20 @@ namespace Tilemap_editor
             // bindCheckpointsToolStripMenuItem
             // 
             this.bindCheckpointsToolStripMenuItem.Name = "bindCheckpointsToolStripMenuItem";
-            this.bindCheckpointsToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.bindCheckpointsToolStripMenuItem.Size = new System.Drawing.Size(165, 22);
             this.bindCheckpointsToolStripMenuItem.Text = "Bind checkpoints";
             this.bindCheckpointsToolStripMenuItem.Click += new System.EventHandler(this.bindCheckpointsToolStripMenuItem_Click);
             // 
             // bind11ToolStripMenuItem
             // 
             this.bind11ToolStripMenuItem.Name = "bind11ToolStripMenuItem";
-            this.bind11ToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.bind11ToolStripMenuItem.Size = new System.Drawing.Size(165, 22);
             this.bind11ToolStripMenuItem.Text = "Bind 1-1";
             this.bind11ToolStripMenuItem.Click += new System.EventHandler(this.bind11ToolStripMenuItem_Click);
+            // 
+            // timer1
+            // 
+            this.timer1.Tick += new System.EventHandler(this.timer1_Tick);
             // 
             // Entrances
             // 
@@ -207,5 +213,6 @@ namespace Tilemap_editor
         private System.Windows.Forms.ToolStripMenuItem optionsToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem bindCheckpointsToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem bind11ToolStripMenuItem;
+        private System.Windows.Forms.Timer timer1;
     }
 }

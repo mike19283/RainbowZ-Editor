@@ -7,6 +7,9 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
+using System.Media;
+using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -17,11 +20,12 @@ namespace Tilemap_editor
 {
     public partial class Form1 : Form
     {
-        public int snapPrecision = 0x20;
+        EventManager eventManager = new EventManager();
+        public int snapPrecision = 0x10;
         bool once;
         StoredData sd;
         ROM rom;
-        DKCLevel thisLevel;
+        public DKCLevel thisLevel;
         List<int> tilemap = new List<int>();
         Dictionary<string, Stack<int[,]>> undoTilemap = new Dictionary<string, Stack<int[,]>>();
         string stage = "";
@@ -46,9 +50,31 @@ namespace Tilemap_editor
         public List<int> commonEntitiesType = new List<int>();
         public Dictionary<string, int> settings = new Dictionary<string, int>();
 
+
         public Form1()
         {
+
             InitializeComponent();
+            this.panel_playground.HorizontalScroll.SmallChange = 0x20;
+            this.panel_playground.VerticalScroll.SmallChange = 0x20;
+            //this.pictureBox_tilemap.MouseWheel += new MouseEventHandler(pictureBox_Tilemap_MouseWheel);
+            //this.panel_playground.MouseWheel += new MouseEventHandler(panel_playground_MouseWheel);
+
+            PixelFont.PixelFontSetup();
+
+            DKCLevel.GetPhysicsList();
+
+            string[] directoryFolders = new string[]
+            {
+                "banana_files",
+                "sprites",
+            };
+            if (!(Directory.Exists(directoryFolders[0]) || Directory.Exists(directoryFolders[1])))
+            {
+                MessageBox.Show("Some of the assets can't be found! This program may not work correctly.");
+                MessageBox.Show("Proceed with caution");
+
+            }
             //MessageBox.Show("Working");
             try
             {
@@ -61,10 +87,10 @@ namespace Tilemap_editor
                             kRoolEditToolStripMenuItem1.Enabled = true;
                             break;
                         case "mod":
-                            modToolStripMenuItem.Visible = true;
+                            //modToolStripMenuItem.Visible = true;
                             break;
                         case "bg":
-                            bgImporterToolStripMenuItem.Enabled = true;
+                            //bgImporterToolStripMenuItem.Enabled = true;
                             break;
 
                         default:
@@ -145,7 +171,9 @@ namespace Tilemap_editor
                 LoadROMFromString(path);
 
             }
+#pragma warning disable CS0168 // Variable is declared but never used
             catch (Exception ex) { rom = new ROM(sd); }
+#pragma warning restore CS0168 // Variable is declared but never used
 
             //saveTilemapToolStripMenuItem.Enabled = true;
             //Version.OnLoad();
@@ -153,6 +181,23 @@ namespace Tilemap_editor
             var custom = Global.GetCustomEndings(0x4c, rom);
             //File.WriteAllLines("custom.txt", custom);
 
+            //SupportPatreon();
+
+            string str = sd.Read("Emu", "exe");
+            SearchOpenEmu();
+            if (str == "")
+            {
+                bizhawk = "Null";
+            }
+            else
+            {
+                bizhawk = str;
+                emuLaunch = new Process();
+            }
+        }
+
+        private void SupportPatreon()
+        {
             try
             {
                 string countStr = sd.Read("First", "Count");
@@ -181,8 +226,6 @@ namespace Tilemap_editor
                 sd.Write("First", "Count", "3");
                 sd.SaveRbs();
             }
-
-
         }
 
         private void LoadROMFromString(string path, bool backupLoad =  false)
@@ -211,24 +254,92 @@ namespace Tilemap_editor
             //Global.romPath = romP;
 
 
-            byte[] backup = System.IO.File.ReadAllBytes("test.smc");
-            if (!backupLoad && !rom.rom.SequenceEqual(backup))
-            {
-                if (MessageBox.Show("Restore backup?", "Backup not equal to current.", MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation) == DialogResult.Yes)
-                {
-                    rom.rom = new List<byte>();
-                    rom.rom.AddRange(backup);
-                }
-            }
+            //byte[] backup = System.IO.File.ReadAllBytes("test.smc");
+            //if (!backupLoad && !rom.rom.SequenceEqual(backup))
+            //{
+                //if (MessageBox.Show("Restore backup?", "Backup not equal to current.", MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation) == DialogResult.Yes)
+                //{
+                    //rom.rom = new List<byte>();
+                    //rom.rom.AddRange(backup);
+                //}
+            //}
             Init();
+        }
+        public void ResetPicturebox()
+        {
+            pictureBox_tilemap = new PictureBox();
+            // 
+            // pictureBox_tilemap
+            // 
+            this.pictureBox_tilemap.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pictureBox_tilemap.Location = new System.Drawing.Point(5, 3);
+            this.pictureBox_tilemap.Name = "pictureBox_tilemap";
+            this.pictureBox_tilemap.Size = new System.Drawing.Size(772, 512);
+            this.pictureBox_tilemap.TabIndex = 0;
+            this.pictureBox_tilemap.TabStop = false;
+            this.pictureBox_tilemap.MouseDown += new System.Windows.Forms.MouseEventHandler(this.pictureBox_tilemap_MouseDown);
+            this.pictureBox_tilemap.MouseLeave += new System.EventHandler(this.pictureBox_tilemap_MouseLeave);
+            this.pictureBox_tilemap.MouseMove += new System.Windows.Forms.MouseEventHandler(this.pictureBox_tilemap_MouseMove);
+            this.pictureBox_tilemap.MouseUp += new System.Windows.Forms.MouseEventHandler(this.pictureBox_tilemap_MouseUp);
+
+            this.panel_playground.Controls.Add(this.pictureBox_tilemap);
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBox_tilemap)).BeginInit();
+
         }
 
         private void Init()
         {
+            antiPiracynotAButtonToolStripMenuItem.Checked = rom.AntiPiracyCheck();
+            Global.tileDictionary = new Dictionary<string, List<Bitmap>>();
+
+            //ResetPicturebox();
+            //rom.Write16(0xf2f71b, 1);
+            skipCrankyIntroToolStripMenuItem.Checked = rom.Read8(0x80ccba) == 0x5c;
+
+            byte[] savePatch = new byte[] { 0x22, 0x67, 0xff, 0xd4 };
+            byte[] clearSequence = rom.ReadSubArray(0xb6c453, 4, rom.rom.ToArray());
+            saveAfterEachLevelToolStripMenuItem.Checked = clearSequence.SequenceEqual(savePatch);
+
+
+
+            toolStripMenuItemChaos.Checked = (rom.Read16(0xf2f71b) == 1) && rom.CheckSignature();
+            Global.fullSave = rom.Read8(0xbc73) == 0x5c;
+            fullSaveToolStripMenuItem.Checked = Global.fullSave;
+            int val = rom.Read8(0xb6a85f);
+            livesCountDownToolStripMenuItem.Checked = false;
+            livesCountUpToolStripMenuItem.Checked = false;
+            livesStayTheSameToolStripMenuItem.Checked = false;
+            switch (val)
+            {
+                case 0xce:
+                    livesCountDownToolStripMenuItem.Checked = true;
+                    break;
+                case 0xee:
+                    livesCountUpToolStripMenuItem.Checked = true;
+                    break;
+                case 0xea:
+                    livesStayTheSameToolStripMenuItem.Checked = true;
+                    break;
+                default:
+                    break;
+            }
+            // Copy to clipboard
+            //GetLevelIDNumbers();
+            expandROMToolStripMenuItem1.Enabled = rom.rom.Count <= 0x400000;
+
             timer_drag.Enabled = true;
             // Credit fix
             // FIXME j fix
             //rom.Write8(0x81d323, 0xa9);
+
+            if (rom.Read16(0x10) == 0xfff4)
+            {
+                addDixieToolStripMenuItem.Enabled = false;
+            }
+            else
+            {
+                addDixieToolStripMenuItem.Enabled = true;
+            }
 
 
             // Multi hit old code overwrite
@@ -241,7 +352,7 @@ namespace Tilemap_editor
             // FIXME j fix
             //rom.WriteArrToROM(be9dca, 0xbe9dca);
 
-            saveAfterEachLevelToolStripMenuItem.Checked = rom.Read16(0xc4ff00) == 1;
+            saveAfterEachLevelToolStripMenuItem.Checked = clearSequence.SequenceEqual(savePatch);
 
             var value = rom.Read8(0xbcb946);
             customModsSchleyToolStripMenuItem.Checked = value == 0xea;
@@ -254,6 +365,7 @@ namespace Tilemap_editor
             aSMModsToolStripMenuItem.Checked = rom.CheckSignature();
 
             RemoveAllEventListeners();
+            //eventManager.RemoveAllEventHandlers(pictureBox_tilemap);
 
             //rom.WriteArrToROM(rom.COPYRIGHTINIT, 0x80f299);
 
@@ -277,11 +389,13 @@ namespace Tilemap_editor
             restoreBackupToolStripMenuItem.Enabled = true;
             renameBackupToolStripMenuItem.Enabled = true;
             //rom.ApplyBins();
+
             rom.objectListRaw = new List<string>();
-            rom.objectListRaw.Add("Custom Exits:");
-            rom.objectListRaw.AddRange(StringParsing.CustomObjectList(StringParsing.customExitsRaw));
-            rom.objectListRaw.Add("");
+            //rom.objectListRaw.Add("Custom Exits:");
+            //rom.objectListRaw.AddRange(StringParsing.CustomObjectList(StringParsing.customExitsRaw));
+            //rom.objectListRaw.Add("");
             rom.objectListRaw.AddRange(rom.objectListRawBackup);
+            rom.objectListRawBackup = rom.ObjectsDeepCopy(rom.objectListRaw);
             var mod = sd.Read("Connect", "Mod");
             if (mod == "true")
             {
@@ -298,7 +412,11 @@ namespace Tilemap_editor
             //ise.saveToolStripMenuItem_Click(0, new EventArgs());
             ////ise.Close();
             // rom.objectListRaw = toAdd;
+            var objectrbs = sd.ReadCategory("Entities");
+            rom.objectListRaw = objectrbs.Values.ToList();
             rom.ObjectParse();
+
+            rom.FreshObject(objectrbs);
 
 
             // Add all listeners
@@ -347,9 +465,13 @@ namespace Tilemap_editor
 
             loadRestoreLastBackupStartToolStripMenuItem.Enabled = true;
             int squawksMod;
+#pragma warning disable CS0168 // Variable is declared but never used
             int squawksVersion;
+#pragma warning restore CS0168 // Variable is declared but never used
             squawksMod = rom.Read16(0xb987ee);
-            reverseSqwuaksToolStripMenuItem.Checked = squawksMod == 0x200;
+            reverseSquawksToolStripMenuItem1.Checked = squawksMod == 0x200;
+            dontSpawnSquawksToolStripMenuItem.Checked = rom.Read8(0x808485) == 0x60;
+
 
             int kkrKredits = rom.Read16LDA(0xb6d150);
             quickFakeCreditsToolStripMenuItem.Checked = kkrKredits == 0x0;
@@ -361,9 +483,30 @@ namespace Tilemap_editor
             Level_select_Click(0, new EventArgs());
         }
 
+        private void GetLevelIDNumbers()
+        {
+            string res = "0x";
+            foreach (string s in comboBox_stages.Items)
+            {
+                if (s == "")
+                {
+                    continue;
+                }
+                res += rom.levelCodeByString[s].ToString("X2") + ", 0x";
+                if (rom.levelCodeByString[s] == 0x68)
+                {
+                    break;
+                }
+
+            }
+            Clipboard.Clear();
+            Clipboard.SetText(res);
+        }
 
         private void loadToolStripMenuItem_Click(object sender, EventArgs e)
         {
+            if (thisLevel != null)
+                thisLevel.Refresh();
             CloseAll();
             rom.Load();
             if (rom.loadROMSuccess)
@@ -375,9 +518,10 @@ namespace Tilemap_editor
                 Init();
             }
         }
-
         public void Level_select_Click(object sender, EventArgs e)
         {
+            Stopwatch s = new Stopwatch();
+            s.Start();
             Global.firstError = true;
             if (thisLevel != null)
             {
@@ -386,13 +530,21 @@ namespace Tilemap_editor
                     MessageBox.Show("Overflow on platform paths");
                     return;
                 }
+                if (thisLevel.lvlName != comboBox_stages.SelectedItem.ToString())
+                {
+                    thisLevel.Refresh();
+                }
+                else
+                {
+
+                }
             }
 
             displayGFX = checkBox_image.Checked;
 
             var squawksModInt = rom.Read16LDA(0xb987ed); // if 200 set
             var kkrQuick = rom.Read16LDA(0xb6d150); // if 0 set
-            reverseSqwuaksToolStripMenuItem.Checked = squawksModInt == 0x200;
+            reverseSquawksToolStripMenuItem1.Checked = squawksModInt == 0x200;
             quickFakeCreditsToolStripMenuItem.Checked = kkrQuick == 0;
 
 
@@ -409,27 +561,27 @@ namespace Tilemap_editor
 
                 thisLevel.OrderEntityList();
                 thisLevel.OrderCameraList();
-                thisLevel.OrderBananaList();
+                //thisLevel.OrderBananaList();
                 //OrderReload();
 
             }
             //orderEntitiesToolStripMenuItem.Checked = true;
             // Close tileset if present
-            if (thisLevel != null && thisLevel.te != null)
+            if (thisLevel != null && DKCLevel.te != null)
             {
                 //Global.WriteToArr(rom);
-                rom.AddToBackupList(rom.rom.ToArray());
+                //+rom.AddToBackupList(rom.rom.ToArray());
                 //undo = false;
                 highlightedTilemap = null;
                 thisLevel.WriteAll();
 
-                thisLevel.te.Close();
-                thisLevel.te.DialogResult = DialogResult.OK;
+                //DKCLevel.te.Close();
+                //DKCLevel.te.DialogResult = DialogResult.OK;
             }
             if (rom == null)
                 return;
             if (!undo)
-                rom.AddToBackupList(rom.rom.ToArray());
+                //+rom.AddToBackupList(rom.rom.ToArray());
             undo = false;
 
             CloseAll();
@@ -450,7 +602,7 @@ namespace Tilemap_editor
             }
             //try
             //{
-            rom.SaveBackup();
+            //+rom.SaveBackup();
 
             if (thisLevel != null)
             {
@@ -468,7 +620,7 @@ namespace Tilemap_editor
                 //rom.WriteArrToROM(arr, 0xb68bcc);
             }
             thisLevel = new DKCLevel(stage, rom, this, loadVerticalMapsToolStripMenuItem.Checked);
-            radioButton_editEntrances.Visible = !rom.isBonus.ContainsKey(thisLevel.levelCode);
+            //radioButton_editEntrances.Visible = !rom.isBonus.ContainsKey(thisLevel.levelCode);
 
             checkBox_viewPaths.Visible = !rom.IsVertical(thisLevel.levelCode);
             radioButton_editPaths.Visible = !rom.IsVertical(thisLevel.levelCode);
@@ -478,9 +630,11 @@ namespace Tilemap_editor
                 radioButton_editPaths.Checked = false;
             }
 
+
+            //LevelAndCode lac = (LevelAndCode)thisLevel.relatedLevels.Where(el => el.code == Global.levelCode);
             
 
-            label_lvlName.Text = $"{stage}: {thisLevel.levelCode.ToString("X2")}";
+            label_lvlName.Text = $"{stage}: {Global.levelCode.ToString("X2")} - {rom.levelNameByCode[Global.levelCode]}";
             //var arr = LoadTilemap();
 
             // ==================================================
@@ -539,7 +693,7 @@ namespace Tilemap_editor
             radioButton_editBananas_CheckedChanged(0, new EventArgs());
             radioButton_editPaths_CheckedChanged(0, new EventArgs());
             CloseAll();
-            thisLevel.te.Show();
+            //DKCLevel.te.Show();
             thisLevel.ShowTileEdit();
 
             radioButton_editterrain_Click(0, new EventArgs());
@@ -559,6 +713,9 @@ namespace Tilemap_editor
             {
                 radioButton_editEntrances_CheckedChanged(0, new EventArgs());
             }
+            s.Stop();
+            var z = s.ElapsedMilliseconds;
+            var w = s.ElapsedTicks;
         }
 
         private void checkBox_grid_CheckedChanged(object sender, EventArgs e)
@@ -613,6 +770,7 @@ namespace Tilemap_editor
                 thisLevel.WriteAll();
 
                 rom.SaveAsROM();
+                thisLevel = null;
                 Level_select_Click(0, new EventArgs());
                 this.Text = Version.GetVersion() + " - " + rom.fileName;
             }
@@ -713,25 +871,27 @@ namespace Tilemap_editor
         }
         public void DrawScreen()
         {
+            if (!Global.DrawScreen)
+            {
+                return;
+            }
             if (thisLevel == null)
                 return;
             if (!radioButton_editterrain.Checked)
             {
-                if (thisLevel.te != null)
+                if (DKCLevel.te != null)
                 {
                     //thisLevel.te.Close();
                 }                
             }
-
+            int xScroll = panel_playground.HorizontalScroll.Value;
+            int yScroll = panel_playground.VerticalScroll.Value;
+            int xScrollEnd = xScroll + 0x20 * 0x19;
+            int yScrollEnd = yScroll + 0x20 * 0x11;
+            
             Bitmap bmp;
-            if (!rom.IsVertical(thisLevel.levelCode))
-            {
-                bmp = thisLevel.ReDrawTilemap(checkBox_grid.Checked);
-            }
-            else
-            {
-                bmp = thisLevel.ReDrawTilemap(checkBox_grid.Checked);
-            }
+            bmp = thisLevel.ReDrawTilemap(checkBox_grid.Checked, checkBox_drawTiles.Checked);
+            //bmp = thisLevel.ReDrawTilemap(checkBox_grid.Checked, xScroll, yScroll);
             if (checkBox_viewCam.Checked)
             {
                 foreach (var cam in thisLevel.cameraBoxes)
@@ -745,9 +905,15 @@ namespace Tilemap_editor
             }
             if (checkBox_viewEntities.Checked)
             {
-                foreach (var entity in thisLevel.entities)
+                for (int i = 0; i < thisLevel.entities.Count; i++)
                 {
-                    bmp = entity.DrawEntity(bmp, this);
+                    var entity = thisLevel.entities[i];
+                    int xStart = xScroll - 0x10 + (thisLevel.lvlXBoundStart & 0xffff);
+                    int xEnd = xScrollEnd + 0x10 + (thisLevel.lvlXBoundStart & 0xffff);
+                    //if (entity.x > xStart && entity.x < xEnd)
+                    //{
+                        bmp = entity.DrawEntity(bmp, this, checkBox_drawHitboxes.Checked);
+                    //}
                 }
                 for (int i = 0; i < thisLevel.verticalLayers.Count; i++)
                 {
@@ -755,7 +921,7 @@ namespace Tilemap_editor
                     bmp = layer.DrawLayer(bmp);
                     foreach (var entity in layer.entities)
                     {
-                        bmp = entity.DrawEntity(bmp, this);
+                        bmp = entity.DrawEntity(bmp, this, checkBox_drawHitboxes.Checked);
                     }
                 }
 
@@ -860,7 +1026,8 @@ namespace Tilemap_editor
         private void entityEditorToolStripMenuItem1_Click(object sender, EventArgs e)
         {
             EntityEditor entityEditor = new EntityEditor(rom, 0xb413);
-            entityEditor.Show();
+            entityEditor.ShowDialog();
+            Level_select_Click(0, e);
         }
 
         private void checkBox_viewCam_CheckedChanged(object sender, EventArgs e)
@@ -898,17 +1065,14 @@ namespace Tilemap_editor
                 if (MessageBox.Show(warning,str,MessageBoxButtons.YesNo,MessageBoxIcon.Asterisk) == DialogResult.No)
                 {
                     e.Cancel = true;
+                    return;
                 }
-                System.IO.File.WriteAllBytes("Backup-End.smc", rom.rom.ToArray());
             }
+            System.IO.File.WriteAllBytes("Backup-End.smc", rom.rom.ToArray());
+            this.Dispose();
         }
 
 
-        private void launchToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            Level_select_Click(0, new EventArgs());
-            rom.LaunchEmu();
-        }
 
         private void selectROMNameToolStripMenuItem_Click(object sender, EventArgs e)
         {
@@ -918,6 +1082,10 @@ namespace Tilemap_editor
         private void selectPathToolStripMenuItem_Click(object sender, EventArgs e)
         {
             rom.SelectEmuPath();
+            string str = Prompt.ShowDialog("Emu", "Enter in exe name");
+            bizhawk = str;
+            sd.Write("Emu", "exe", str);
+            sd.SaveRbs();
         }
 
         private void launchEmulToolStripMenuItem_Click(object sender, EventArgs e)
@@ -1031,7 +1199,7 @@ namespace Tilemap_editor
                 }
 
             }
-
+            Level_select_Click(0, new EventArgs());
             DrawScreen();
         }
 
@@ -1126,12 +1294,22 @@ namespace Tilemap_editor
         {
             if (e.KeyCode == Keys.F7 && emuTimer == 0)
             {
+                rom.hack = null;
                 launchToolStripMenuItem_Click(0, new EventArgs());
                 emuTimer = 20;
-
-
-
             }
+            if (e.KeyCode == Keys.F8 && emuTimer == 0)
+            {
+                writeDifferencesToolStripMenuItem_Click(0, new EventArgs());
+                launchToolStripMenuItem_Click(1, new EventArgs());
+                emuTimer = 20;
+            }
+            if (e.KeyCode == Keys.F5 && emuTimer == 0)
+            {
+                launchGFXEditorToolStripMenuItem_Click(0, new EventArgs());
+                emuTimer = 20;
+            }
+
         }
         private void AddEmuHotkeyToAll (Control parent)
         {
@@ -1145,6 +1323,8 @@ namespace Tilemap_editor
 
         private void timeremuTimer_Tick(object sender, EventArgs e)
         {
+            this.Visible = true;
+            
             saveToolStripMenuItem.Enabled = rom.loadROMSuccess;
             if (emuTimer > 0)
             {
@@ -1181,7 +1361,7 @@ namespace Tilemap_editor
 
         private void overwoldEditToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            OverworldEditor oe = new OverworldEditor(rom);
+            OverworldEdit oe = new OverworldEdit(rom);
             var og = rom.Clone();
           //  try
         //    {
@@ -1197,7 +1377,7 @@ namespace Tilemap_editor
 
         private void arrayEditorToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            var arr = new Array_Editor(rom);
+            var arr = new Array_Editor(rom, this);
 
             arr.ShowDialog();
 
@@ -1228,8 +1408,10 @@ namespace Tilemap_editor
                 pe.ClickGetPalette();
                 if (pe.ShowDialog() == DialogResult.OK)
                 {
-                    Level_select_Click(0, new EventArgs());
                 }
+                Global.tileDictionary = new Dictionary<string, List<Bitmap>>();
+                Global.tiles = null;
+                Level_select_Click(0, new EventArgs());
             }
             catch
             {
@@ -1287,17 +1469,25 @@ namespace Tilemap_editor
                 return;
             }
 
-            var pointer = rom.Read16(0xbc8000 + thisLevel.levelCode * 2) - 4;
+            var pointer = rom.Read16(0xbc8000 + Global.levelCode * 2) - 4;
             int startInt = rom.Read16(0xbc0000 + pointer);
             int endInt = rom.Read16(0xbc0002 + pointer);
 
 
-            string end = Prompt.ShowDialog("Enter in end", "End edit", endInt);
+            string end = Prompt.ShowDialog("Enter in end in hex", "End edit", endInt);
             if (end == "")
                 return;
-            int ed = Convert.ToInt32(end, 16);
-            rom.Write16(0xbc0002 + pointer, ed);
-            Level_select_Click(0, new EventArgs());
+            try
+            {
+                int ed = Convert.ToInt32(end, 16);
+                rom.Write16(0xbc0002 + pointer, ed);
+                int endPointer = 0xbc0002 + pointer;
+                Level_select_Click(0, new EventArgs());
+            }
+            catch
+            {
+                MessageBox.Show("Invalid Entry");
+            }
         }
 
         private void setStartEndOfLevelrelativeToolStripMenuItem_Click(object sender, EventArgs e)
@@ -1318,11 +1508,11 @@ namespace Tilemap_editor
             int endInt = rom.Read16(0xbc0002 + pointer);
 
 
-            string end = Prompt.ShowDialog("Enter in end (relative)", "End edit", endInt);
-            if (end == "")
+            string start = Prompt.ShowDialog("Enter in start", "Start edit", startInt);
+            if (start == "")
                 return;
-            int ed = Convert.ToInt32(end, 16);
-            rom.Write16(0xbc0002 + pointer, ed + endInt);
+            int st = Convert.ToInt32(start, 16);
+            rom.Write16(0xbc0000 + pointer, st);
             Level_select_Click(0, new EventArgs());
 
         }
@@ -1369,17 +1559,22 @@ namespace Tilemap_editor
             }
 
             Global.entityEdit = false;
+            var backup = rom.rom;
 
             try
             {
 
+                System.IO.File.WriteAllBytes(Global.testROMpath, rom.rom.ToArray());
+
                 string hexPath = sd.Read("Connect","Hex");
+
                 System.Diagnostics.Process.Start(hexPath, Global.testROMpath);
                 while (MessageBox.Show("Are you done?","",MessageBoxButtons.YesNo) == DialogResult.No) { }
 
                 var temp = Global.testROMpath;
                 rom = new ROM(sd);
-                rom.LoadROM(temp, "", false);
+                rom.LoadROM(temp, "Prog", false);
+                rom.SetBackup(backup);
 
                 Init();
                 Level_select_Click(0, new EventArgs());
@@ -1392,16 +1587,12 @@ namespace Tilemap_editor
 
         private void exportObjectMMapToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            List<byte> toExport = new List<byte>();
+            byte[] toExport = new byte[] { };
 
             if (!rom.IsVertical(thisLevel.levelCode))
             {
-                foreach (var entity in thisLevel.entities)
-                {
-                    toExport.AddRange(entity.GetEntityAsBytes());
-                }
 
-                toExport.AddRange(Enumerable.Repeat((byte)0, 8));
+                toExport = thisLevel.GetObjectMapFile();
 
                 SaveFileDialog s = new SaveFileDialog();
                 s.Filter = "BIN (*.bin)|*.bin";
@@ -1417,16 +1608,7 @@ namespace Tilemap_editor
             }
             else
             {
-                foreach (var layer in thisLevel.verticalLayers)
-                {
-                    foreach (var entity in layer.entities)
-                    {
-
-                        toExport.AddRange(entity.GetEntityAsBytes());
-                    }
-                }
-
-                toExport.AddRange(Enumerable.Repeat((byte)0, 8));
+                toExport = thisLevel.GetObjectMapFile();
 
                 SaveFileDialog s = new SaveFileDialog();
                 s.Filter = "BIN (*.bin)|*.bin";
@@ -1725,7 +1907,9 @@ namespace Tilemap_editor
             if (fbd.ShowDialog() == DialogResult.OK)
             {
                 string path = fbd.SelectedPath;
+#pragma warning disable CS0219 // Variable is assigned but its value is never used
                 string clipboard = "";
+#pragma warning restore CS0219 // Variable is assigned but its value is never used
                 //for (int i = 0; i < 46; i++)
                 for (int i = 0; i < comboBox_stages.Items.Count; i++)
                 //for (int i = 0; i < 5; i++)
@@ -1812,13 +1996,18 @@ namespace Tilemap_editor
 
             if (d.ShowDialog() == DialogResult.OK)
             {
-                int pointer = rom.Read16(0xbd8000 + thisLevel.levelCode * 2);
-                int addr = 0;
-                addr = 0xbd0000 + pointer;
-
-
                 var file = File.ReadAllBytes(d.FileName);
-                rom.WriteArrToROM(file, addr);
+                var temp = thisLevel.GetObjectMapFile();
+                    
+                if (temp.Length <= file.Length) 
+                    rom.WriteArrToROM(file, thisLevel.entities[0].address); 
+                else
+                {
+                    if (MessageBox.Show("File is larger. Continue?","",MessageBoxButtons.YesNo, MessageBoxIcon.Error) == DialogResult.Yes)
+                    {
+                        rom.WriteArrToROM(file, thisLevel.entities[0].address);
+                    }
+                }
 
                 thisLevel = null;
                 //thisLevel.entities = thisLevel.ScanObjectMap();
@@ -2139,7 +2328,7 @@ namespace Tilemap_editor
             if (s.ShowDialog() == DialogResult.OK)
             {
                 var tilemap = thisLevel.WriteTilemapToFileFMF();
-                int count = thisLevel.tiles.Count;
+                int count = Global.tiles.Count;
                 for (int i = 0; i < tilemap.Count; i += 2)
                 {
                     var val = (tilemap[i] << 0) | (tilemap[i + 1] << 8);
@@ -2217,7 +2406,7 @@ namespace Tilemap_editor
         }
         private byte[] ParsePlatinum(byte[] data)
         {
-            int count = thisLevel.tiles.Count;
+            int count = Global.tiles.Count;
             int countX = count * 2;
             int countY = count * 3;
             int countXY = count * 4;
@@ -2300,9 +2489,9 @@ namespace Tilemap_editor
             byte[] data = rom.ReadSubArray(thisLevel.paletteOffset, 0x100, rom.rom.ToArray());
             File.WriteAllBytes(lvlPath + "\\" + name + " Palette.bin", data);
             File.WriteAllBytes(lvlPath + "\\" + name + " Chars.bin", thisLevel.decompressedChars);
-            File.WriteAllBytes(lvlPath + "\\" + name + " Meta.bin", thisLevel.meta.ToArray());
+            File.WriteAllBytes(lvlPath + "\\" + name + " Meta.bin", DKCLevel.meta.ToArray());
             File.WriteAllBytes(lvlPath + "\\" + name + " Tilemap.bin", thisLevel.WriteTilemapToFile().ToArray());
-            thisLevel.te.platinum.Save(lvlPath + "\\" + name + " Mapchip.bmp", ImageFormat.Bmp);
+            DKCLevel.te.platinum.Save(lvlPath + "\\" + name + " Mapchip.bmp", ImageFormat.Bmp);
             ExportObjects(lvlPath);
         }
 
@@ -2387,7 +2576,7 @@ namespace Tilemap_editor
 
             if (dialog.ShowDialog() == DialogResult.OK)
             {
-                var arr = rom.ReadSubArray(0xb59000, 0x6fff, rom.rom.ToArray());
+                var arr = rom.ReadSubArray(0xb58000, 0x6fff, rom.rom.ToArray());
                 File.WriteAllBytes(dialog.FileName, arr);
             }
         }
@@ -2513,6 +2702,7 @@ namespace Tilemap_editor
             {
                 var arr = File.ReadAllBytes(import.FileName);
                 rom.WriteArrToROM(arr, 0xb58000);
+                Level_select_Click(0, new EventArgs());
             }
 
         }
@@ -2528,25 +2718,6 @@ namespace Tilemap_editor
 
         private void reverseSqwuaksToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            /*
-             * 
-                // Evil squawks setup
-                .addr 0xb987ed
-                lda #0x0200
-                lda #0x0300 normal
-
-                which squawks
-                bed06a - 8817
-             * */
-            reverseSqwuaksToolStripMenuItem.Checked = !reverseSqwuaksToolStripMenuItem.Checked;
-            if (reverseSqwuaksToolStripMenuItem.Checked)
-            {
-                rom.Write16Skip1(0xb987ed, 0x200);
-            }
-            else
-            {
-                rom.Write16Skip1(0xb987ed, 0x300);
-            }
         }
 
         private void quickFakeCreditsToolStripMenuItem_Click(object sender, EventArgs e)
@@ -2604,16 +2775,33 @@ namespace Tilemap_editor
                 LoadSch1eyBins();
             }
         }
-        public void LoadSch1eyBins()
+        public bool LoadSch1eyBins()
         {
             if (rom == null)
             {
-                return;
+                return false;
             }
-            if (rom.Read16(rom.CUSTOMATTRIBUTES) != 0x0000)
+            if (rom.CheckMario())
+            {
+                MessageBox.Show("ASM hacks not compatible with Mario!");
+                return false;
+            }
+            if (!Directory.Exists("ASM"))
+            {
+                MessageBox.Show("No ASM folder. Not applied");
+                return false;
+
+            }
+            if (!rom.CheckSignature())
             {
                 var arr = Enumerable.Repeat((byte)0, 0x200).ToArray();
                 rom.WriteArrToROM(arr, rom.CUSTOMATTRIBUTES);
+            }
+
+            if (!rom.CheckSignature())
+            {
+                rom.Write16(0xc4ff00, 0);
+
             }
 
             try
@@ -2632,7 +2820,12 @@ namespace Tilemap_editor
             catch
             {
                 MessageBox.Show("Error");
+                return false;
             }
+                var arr1 = Enumerable.Repeat((byte)0, 0x200).ToArray();
+                rom.WriteArrToROM(arr1, rom.CUSTOMATTRIBUTES);
+            rom.Write16(0xf2f71b, 0);
+            return true;
         }
 
         private void worldTerminatorToolStripMenuItem_Click(object sender, EventArgs e)
@@ -2724,13 +2917,21 @@ namespace Tilemap_editor
                 return;
             if (thisLevel.trackBool)
             {
+
+                Global.DrawScreen = false;
                 thisLevel.WriteAll();
 
                 rom.SaveROM(comboBox_stages);
                 comboBox_stages.SelectedIndex = index;
+
+                thisLevel = null;
                 Level_select_Click(0, new EventArgs());
+                Global.DrawScreen = true;
                 this.Text = Version.GetVersion() + " - " + rom.fileName;
             }
+
+            Global.DrawScreen = true;
+            DrawScreen();
 
         }
 
@@ -2766,15 +2967,25 @@ namespace Tilemap_editor
             saveToolStripMenuItem.Enabled = rom != null;
 
         }
+
+
+
+
+
         private void AddSaveHotkeyToAll (Control ctrl)
         {
+            // Add event handler to current control
             ctrl.KeyDown += new KeyEventHandler(SaveHotkey);
             foreach (Control child in ctrl.Controls)
             {
                 AddSaveHotkeyToAll(child);
             }
-
         }
+
+
+
+
+
         private void SaveHotkey (object sender, KeyEventArgs e)
         {
             if (!saveToolStripMenuItem.Enabled)
@@ -2826,6 +3037,7 @@ namespace Tilemap_editor
             if (!rom.CheckSignature())
             {
                 MessageBox.Show("This applies ASM.", "WARNING");
+                MessageBox.Show("This ASM is to properly count completion %, \ninstead of 1 stage being 1%.", "WARNING");
                 if (MessageBox.Show("Continue?", "WARNING", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
                 {
                     LoadSch1eyBins();
@@ -2866,8 +3078,8 @@ namespace Tilemap_editor
         {
             CloseAll();
             thisLevel.ShowTileEdit();
-            thisLevel.te.TopMost = true;
-            thisLevel.te.TopMost = false;
+            DKCLevel.te.TopMost = true;
+            DKCLevel.te.TopMost = false;
             this.TopMost = true;
             this.TopMost = false;
         }
@@ -2900,24 +3112,37 @@ namespace Tilemap_editor
 
         private void saveAfterEachLevelToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            if (!rom.CheckSignature())
+            saveAfterEachLevelToolStripMenuItem.Checked = !saveAfterEachLevelToolStripMenuItem.Checked;
+            // New code
+            //.addr 0xd4ff67
+            //.db 0x22,0x12,0xb9,0xbc // jsr $0xbcb912
+            //.db 0xad,0x63,0x05 // lda $0x0563
+            //.db 0x85,0x3e // sta $0x3e
+            //.db 0xad,0x81,0x05 // lda $0x0581
+            //.db 0x5c,0x3c,0x95,0xb8 // jmp $0xb8953c save
+
+            // Patch
+            //.addr 0xb6c453
+            //.db 0x22,0x67,0xff,0xd4 // jsr $0xd4ff67
+            if (saveAfterEachLevelToolStripMenuItem.Checked)
             {
-                MessageBox.Show("This applies ASM.", "WARNING");
-                if (MessageBox.Show("Continue?", "WARNING", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
-                {
-                    LoadSch1eyBins();
-                    aSMModsToolStripMenuItem.Checked = true;
-                }
-                else
-                {
-                    return;
-                }
+                byte[] patch = new byte[] { 0x22, 0x67, 0xff, 0xd4 };
+                rom.WriteArrToROM(patch, 0xb6c453);
+                List<byte> newCode = new List<byte>();
+                newCode.AddRange(new byte[] { 0x22, 0x12, 0xb9, 0xbc }); // jsr $0xbcb912
+                newCode.AddRange(new byte[] { 0xad, 0x63, 0x05 }); // lda $0x0563
+                newCode.AddRange(new byte[] { 0x85, 0x3e }); // sta $0x3e
+                newCode.AddRange(new byte[] { 0xad, 0x81, 0x05 }); // lda $0x0581
+                newCode.AddRange(new byte[] { 0x5c, 0x3c, 0x95, 0xb8 }); // jmp $0xb8953c save
+                rom.WriteArrToROM(newCode.ToArray(), 0xd4ff67);
 
             }
+            else
+            {
+                byte[] original = new byte[] { 0x22, 0x12, 0xb9, 0xbc };
+                rom.WriteArrToROM(original, 0xb6c453);
+            }
 
-
-            saveAfterEachLevelToolStripMenuItem.Checked = !saveAfterEachLevelToolStripMenuItem.Checked;
-            rom.Write16(0xc4ff00, (saveAfterEachLevelToolStripMenuItem.Checked ? 1 : 0));
         }
 
         private void bgImporterToolStripMenuItem_Click(object sender, EventArgs e)
@@ -2959,6 +3184,7 @@ namespace Tilemap_editor
         private void reAddBananasToolStripMenuItem_Click(object sender, EventArgs e)
         {
             rom.Write16(thisLevel.bananaMapOffset, 2);
+            rom.Write16(thisLevel.bananaMapOffset + 2, 0);
             Level_select_Click(0, new EventArgs());
         }
 
@@ -3036,6 +3262,634 @@ namespace Tilemap_editor
 
         private void timer_drag_Tick(object sender, EventArgs e)
         {
+        }
+
+        private void expandROMToolStripMenuItem1_Click(object sender, EventArgs e)
+        {
+            if (rom.rom.Count > 0x400000)
+            {
+                MessageBox.Show("Already expanded");
+                return;
+            }
+            rom.ExpandROM();
+            MessageBox.Show("Done");
+            expandROMToolStripMenuItem1.Enabled = false;
+        }
+
+        private void addDixieToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (rom.CheckMario())
+            {
+                MessageBox.Show("Dixie is not compatible with Mario!");
+                return;
+            }
+
+            MessageBox.Show("This is permanent!", "WARNING",MessageBoxButtons.OK,MessageBoxIcon.Exclamation);
+            if (MessageBox.Show("Are you sure you want to continue?", "WARNING", MessageBoxButtons.YesNo) == DialogResult.Yes)
+            {
+                Cursor.Current = Cursors.WaitCursor;
+                if (rom.rom.Count <= 0x400000)
+                {
+                    MessageBox.Show("This will expand you rom.");
+                    rom.ExpandROM();
+                }
+                else
+                {
+                    MessageBox.Show("This overwrites anything in the 0x400000-0x418000 byte range.");
+                }
+                for (int i = 0; i < AddDixie.dixieAddresses.Length; i++)
+                {
+                    int addr = AddDixie.dixieAddresses[i];
+                    int val = AddDixie.dixieValues[i];
+                    rom.Write8(addr, val);
+                }
+                Cursor.Current = Cursors.Default;
+                expandROMToolStripMenuItem1.Enabled = false;
+                addDixieToolStripMenuItem.Enabled = false;
+                MessageBox.Show("Done");
+            }
+
+        }
+
+        private void hexEditorToolStripMenuItem1_Click(object sender, EventArgs e)
+        {
+            HexEditor hex = new HexEditor(rom);
+
+            if (hex.ShowDialog() == DialogResult.OK)
+            {
+                Level_select_Click(0, new EventArgs());
+            }
+        }
+
+        private void Form1_DragDrop(object sender, DragEventArgs e)
+        {
+            string[] files = (string[])e.Data.GetData(DataFormats.FileDrop);
+            foreach (string file in files)
+            {
+                if (file.EndsWith(".sfc") || file.EndsWith(".smc"))
+                LoadROMFromString(file);
+            }
+        }
+
+        private void Form1_DragEnter(object sender, DragEventArgs e)
+        {
+            if (e.Data.GetDataPresent(DataFormats.FileDrop))
+                e.Effect = DragDropEffects.Copy;
+            else
+                e.Effect = DragDropEffects.None;
+        }
+
+        private void button_sort_Click(object sender, EventArgs e)
+        {
+            if (pictureBox_tilemap.Image != null)
+            {
+                thisLevel.OrderEntityList();
+                thisLevel.OrderCameraList();
+                //thisLevel.OrderBananaList();
+                Level_select_Click(0, new EventArgs());
+                //CloseAll();
+            }
+
+        }
+        public void GotoLevelCode (int levelCode)
+        {
+
+        }
+
+        private void fullSaveToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            fullSaveToolStripMenuItem.Checked = !fullSaveToolStripMenuItem.Checked;
+            Global.fullSave = fullSaveToolStripMenuItem.Checked;
+        }
+
+        private void startingLivesToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            int lives = rom.Read16LDA(0xb882b7);
+            int res = Prompt.NumberInput("Starting lives", lives);
+            rom.Write16Skip1(0xb882b7, res);
+        }
+
+        private void startingLivescheatToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            int lives = rom.Read16LDA(0xb882c2);
+            int res = Prompt.NumberInput("Starting lives", lives);
+            rom.Write16Skip1(0xb882c2, res);
+
+        }
+
+        private void livesCountDownToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            livesCountDownToolStripMenuItem.Checked = true;
+            livesCountUpToolStripMenuItem.Checked = false;
+            livesStayTheSameToolStripMenuItem.Checked = false;
+
+            rom.WriteArrToROM(new byte[] { 0xce, 0x75, 0x05 }, 0xb6a85f);
+            rom.WriteArrToROM(new byte[] { 0xce, 0x77, 0x05 }, 0xbee474);
+
+        }
+
+        private void livesCountUpToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            livesCountDownToolStripMenuItem.Checked = false;
+            livesCountUpToolStripMenuItem.Checked = true;
+            livesStayTheSameToolStripMenuItem.Checked = false;
+
+            rom.WriteArrToROM(new byte[] { 0xee, 0x75, 0x05 }, 0xb6a85f);
+            rom.WriteArrToROM(new byte[] { 0xee, 0x77, 0x05 }, 0xbee474);
+
+        }
+
+        private void livesStayTheSameToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            livesCountDownToolStripMenuItem.Checked = false;
+            livesCountUpToolStripMenuItem.Checked = false;
+            livesStayTheSameToolStripMenuItem.Checked = true;
+
+            rom.WriteArrToROM(new byte[] { 0xea, 0xea, 0xea }, 0xb6a85f);
+            rom.WriteArrToROM(new byte[] { 0xea, 0xea, 0xea }, 0xbee474);
+
+        }
+
+        private void toolStripMenuItemChaos_Click(object sender, EventArgs e)
+        {
+            if (!rom.CheckSignature())
+            {
+                if (MessageBox.Show("You need to apply ASM for this. Apply?", "ASM", MessageBoxButtons.YesNo) == DialogResult.Yes)
+                {
+                    LoadSch1eyBins();
+                }
+                else
+                {
+                    return;
+                }
+            }
+            toolStripMenuItemChaos.Checked = !toolStripMenuItemChaos.Checked;
+            if (toolStripMenuItemChaos.Checked)
+            {
+                rom.Write16(0xf2f71b, 1);
+            }
+            else
+            {
+                rom.Write16(0xf2f71b, 0);
+            }
+        }
+
+        private void checkBox_displayPhysics_CheckedChanged(object sender, EventArgs e)
+        {
+            DKCLevel.displayPhysics = checkBox_displayPhysics.Checked;
+            DrawScreen();
+        }
+
+        private void musicImporterToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            MusicImporter musicImporter = new MusicImporter(rom);
+            musicImporter.ShowDialog();
+        }
+
+        private void overrideASMCheckToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            overrideASMCheckToolStripMenuItem.Checked = !overrideASMCheckToolStripMenuItem.Checked;
+            Global.overrideASMCheck = overrideASMCheckToolStripMenuItem.Checked;
+        }
+
+        private void audioToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            OpenFileDialog d = new OpenFileDialog();
+            if (d.ShowDialog() == DialogResult.OK)
+            {
+                var brr = File.ReadAllBytes(d.FileName);
+                var decode = rom.DecodeBrr(brr.ToList());
+                var wav = rom.Write_wav(decode);
+                Stream stream = new MemoryStream(wav.ToArray());
+                SoundPlayer soundPlayer = new SoundPlayer(stream);
+                soundPlayer.PlaySync();
+                string path = d.FileName.Split('.')[0];
+                File.WriteAllBytes(path + ".wav", wav.ToArray());
+            }
+        }
+
+        private void mapCoordsToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            MapCoords mapCoords = new MapCoords(rom, thisLevel);
+            mapCoords.ShowDialog();
+        }
+
+        private void overworldadvancedToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            OverworldAdvanced overworldAdvanced = new OverworldAdvanced(rom);
+            overworldAdvanced.ShowDialog();
+        }
+
+        private void skipCrankyIntroToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            int musicAddr = 0x80f338;
+            byte[] mArrNew = new byte[] { 0xea, 0xea, 0xea, 0xea };
+            byte[] mArrOG = new byte[] { 0x22, 0x36, 0x90, 0xb9 };
+
+            //80ccba
+            //5c 6f f3 80 - new
+            //9c 02 21 9c - def
+            byte[] arrNew = new byte[] { 0x5c, 0x6f, 0xf3, 0x80 };
+            byte[] arrOG = new byte[] { 0x9c, 0x02, 0x21, 0x9c };
+            const int addr = 0x80ccba;
+
+            byte[] jumpArrNew = new byte[] { 0x5c, 0x77, 0xf2, 0x80 };
+            byte[] jumpArrOG = new byte[] { 0xa9, 0x02, 0x00, 0x0c };
+            const int jumpAddr = 0x80f402;
+            if (rom.Read8(addr) == 0x9c)
+            {
+                rom.WriteArrToROM(arrNew, addr);
+                rom.WriteArrToROM(mArrNew, musicAddr);
+                rom.Write8(0x80f410, 0x80); // Screen shift
+                rom.Write8(0x80f330, 0x80); // Copyright to file select
+                rom.WriteArrToROM(jumpArrNew, jumpAddr);
+                rom.Write16Skip1(0x80f3fd, 0xd000);
+            }
+            else
+            {
+                rom.WriteArrToROM(arrOG, addr);
+                rom.WriteArrToROM(mArrOG, musicAddr);
+                rom.Write8(0x80f410, 0xd0); // Screen shift
+                rom.Write8(0x80f330, 0xd0); // Copyright to file select
+                rom.WriteArrToROM(jumpArrOG, jumpAddr);
+                rom.Write16Skip1(0x80f3fd, 0x1000);
+            }
+
+            skipCrankyIntroToolStripMenuItem.Checked = rom.Read8(addr) == 0x5c;
+        }
+
+        private void exportROMFragmentToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            // Starting address
+            int start = Prompt.NumberInputHex("Starting address (in hex/inclusive)", 0);
+            int end = Prompt.NumberInputHex("Ending address (in hex/exclusive)", start + 4);
+            if (start == -1 || end == -1)
+            {
+                return;
+            }
+            var arr = rom.ReadSubArray(start, end - start, rom.rom.ToArray());
+
+            SaveFileDialog s = new SaveFileDialog();
+            s.Filter = "BIN (*.bin)|*.bin";
+            if (s.ShowDialog() == DialogResult.OK)
+            {
+                File.WriteAllBytes(s.FileName, arr);
+            }
+        }
+
+        private void importROMFragmentToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            OpenFileDialog d = new OpenFileDialog();
+            d.Filter = Global.binFilter;
+            if (d.ShowDialog() == DialogResult.OK)
+            {
+                int address = Prompt.NumberInputHex("Address to place bin (in hex)", 0);
+                if (address == -1)
+                    return;
+                else
+                {
+                    var arr = File.ReadAllBytes(d.FileName);
+                    rom.WriteArrToROM(arr, address);
+                    Level_select_Click(0, new EventArgs());
+                }
+            }
+
+        }
+
+        private void dontSpawnSquawksToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            /*
+             * 
+                // Evil squawks setup
+                .addr 0xb987ed
+                lda #0x0200
+                lda #0x0300 normal
+
+                which squawks
+                bed06a - 8817
+             * */
+            dontSpawnSquawksToolStripMenuItem.Checked = !dontSpawnSquawksToolStripMenuItem.Checked;
+            if (dontSpawnSquawksToolStripMenuItem.Checked)
+            {
+                // Stop squawks from spawning on room transitions
+                // aka checkpoint + to/from  bonuses
+                rom.Write8(0x808485, 0x60);
+            }
+            else
+            {
+                rom.Write8(0x808485, 0xa0);
+            }
+
+        }
+
+        private void reverseSquawksToolStripMenuItem1_Click(object sender, EventArgs e)
+        {
+            /*
+             * 
+                // Evil squawks setup
+                .addr 0xb987ed
+                lda #0x0200
+                lda #0x0300 normal
+
+                which squawks
+                bed06a - 8817
+             * */
+            reverseSquawksToolStripMenuItem1.Checked = !reverseSquawksToolStripMenuItem1.Checked;
+            if (reverseSquawksToolStripMenuItem1.Checked)
+            {
+                // Evil squawks setup
+                // Reverse lights in general
+                rom.Write16Skip1(0xb987ed, 0x200);
+            }
+            else
+            {
+                rom.Write16Skip1(0xb987ed, 0x300);
+            }
+
+        }
+
+        private void bananaEditToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            BananaPatternEdit bpe = new BananaPatternEdit(rom, thisLevel);
+
+            if (bpe.ShowDialog() == DialogResult.OK)
+            {
+
+            }
+            thisLevel.Refresh();
+            Global.bananaPatterns = null;
+            Level_select_Click(0, new EventArgs());
+        }
+
+        private void panel_playground_Scroll(object sender, ScrollEventArgs e)
+        {
+            return;
+            int xScroll = panel_playground.HorizontalScroll.Value;
+            int yScroll = panel_playground.VerticalScroll.Value;
+            DrawScreen();
+        }
+
+        private void pictureBox_Tilemap_MouseWheel(object sender, MouseEventArgs e)
+        {
+        }
+        private void panel_playground_MouseWheel(object sender, MouseEventArgs e)
+        {
+            return;
+
+            int xScroll = panel_playground.HorizontalScroll.Value;
+            int yScroll = panel_playground.VerticalScroll.Value;
+            //you can do anything here
+            DrawScreen();
+            // Prevent the event from bubbling up to the parent panel
+            ((HandledMouseEventArgs)e).Handled = true;
+
+        }
+
+        private void aboutROMToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show($"Cartridge Header Information\n" +
+            "-------------------------------------------------\n" +
+            $"ROM Title: {rom.headerName}\n" +
+            $"ROM makeup: {Global.HexToString(rom.romMakeup)}\n" +
+            $"Chipset: {Global.HexToString(rom.romChipset)}\n" +
+            $"ROM size: {Global.HexToString(rom.romSize)}\n" +
+            $"RAM size: {Global.HexToString(rom.ramSize)}\n" +
+            $"Country code: {Global.HexToString(rom.countryCode)}\n" +
+            $"Developer ID code: {Global.HexToString(rom.developerIDCode)}\n" +
+            $"ROM version number: {Global.HexToString(rom.romVersion)}"
+            );
+
+            
+        }
+
+        private void toolStripMenuItem_kongFamilyViewer_Click(object sender, EventArgs e)
+        {
+            KongFamilyViewer kfv = new KongFamilyViewer(rom);
+
+            if (kfv.ShowDialog() == DialogResult.OK) { }
+        }
+
+        private void saveBackupToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            saveBackupToolStripMenuItem.Checked = !saveBackupToolStripMenuItem.Checked;
+        }
+
+        private void savesToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            // Anti pirate
+            rom.Write24(0x80e2b9, 0xeaeaea);
+        }
+
+        private void antiPiracynotAButtonToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            antiPiracynotAButtonToolStripMenuItem.Checked = !antiPiracynotAButtonToolStripMenuItem.Checked;
+            if (antiPiracynotAButtonToolStripMenuItem.Checked)
+                rom.AntiPiracySkip();
+            else
+                rom.AntiPiracySkipReverse();
+        }
+
+        private void comboBox_stages_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            //label_lvlName.Text = rom.levelNameByCode[Global.levelCode];
+            Global.levelCode = 0;
+        }
+
+        private void selectRelatedLevelToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            RelatedLevelPicker rlp = new RelatedLevelPicker(thisLevel.relatedLevels, Global.levelCode);
+            if (rlp.ShowDialog() == DialogResult.OK)
+            {
+                thisLevel = null;
+                Level_select_Click(0, new EventArgs());
+            }
+        }
+
+        private void checkBox_drawTiles_CheckedChanged(object sender, EventArgs e)
+        {
+            DrawScreen();
+        }
+
+        private void githubToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Process.Start(Version.downloadLink);
+        }
+
+        private void selectGFXEditorPathToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            OpenFileDialog d = new OpenFileDialog();
+            d.Title = "Select gfx editor exe";
+            d.Filter = "EXE (*.exe)|*.exe";
+
+            if (d.ShowDialog() == DialogResult.OK)
+            {
+                var temp = d.FileName;
+
+                var temp2 = temp.Substring(0, temp.LastIndexOf('\\') + 1);
+
+                sd.Write("File", "GFX", temp);
+                //sd.Write("Connect", "ROMTest", Global.romPath);
+                sd.SaveRbs();
+
+            }
+
+
+        }
+
+        private void launchGFXEditorToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Level_select_Click(0, new EventArgs());
+            Level_select_Click(0, new EventArgs());
+            Global.entityEdit = false;
+            // Get the directory of the executable
+            string exeDirectory = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) + '\\';
+            var backup = rom.rom;
+
+            try
+            {
+
+                System.IO.File.WriteAllBytes(Global.testROMpath, rom.rom.ToArray());
+
+                string gfxPath = sd.Read("File", "GFX");
+                System.Diagnostics.Process.Start(gfxPath, /*exeDirectory + '\\' + */Global.testROMpath);
+                while (MessageBox.Show("Are you done?", "", MessageBoxButtons.YesNo) == DialogResult.No) { }
+
+                var temp = Global.testROMpath;
+                rom = new ROM(sd);
+
+                rom.LoadROM(temp, "Prog", false);
+                rom.SetBackup(backup);
+
+                Init();
+                Level_select_Click(0, new EventArgs());
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+
+        }
+
+        private void writeDifferencesToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            rom.GetDifferences(0, new EventArgs());
+
+        }
+
+        private string GetFileName(string FileTitle)
+        {
+            OpenFileDialog d = new OpenFileDialog();
+            d.Title = FileTitle;
+            d.Filter = Global.gameFilter;
+
+            if (d.ShowDialog() == DialogResult.OK)
+            {
+                return d.FileName;
+            }
+            return "";
+        }
+
+        private void oGFileToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+
+            string file = GetFileName("Original");
+            if (File.Exists(file))
+            {
+                sd.Write("Dev", "OG", file);
+                sd.SaveRbs();
+            }
+        }
+
+        private void testFileToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            string file = GetFileName("Mod");
+            if (File.Exists(file))
+            {
+                sd.Write("Dev", "Mod", file);
+                sd.SaveRbs();
+            }
+        }
+
+        private void applyToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            rom.GetDifferences(0, new EventArgs());
+            var arr = rom.rom.ToArray();
+            arr = rom.WriteMods(arr);
+            rom.rom = arr.ToList();
+        }
+
+        private void saveAsBINsToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            rom.GetDifferences(0, new EventArgs());
+            rom.WriteAllFiles();
+        }
+
+        private void gameFinishToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (rom == null)
+            {
+                return;
+            }
+            Ending ending = new Ending(rom);
+            if (ending.ShowDialog()== DialogResult.OK)
+            {
+
+            }
+
+        }
+
+        private void overworldEditOldToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            OverworldEdit old = new OverworldEdit(rom);
+            if (old.ShowDialog()== DialogResult.OK)
+            {
+
+            }
+        }
+
+        private void overworldTextversionNumToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (!rom.CheckSignature() && !rom.CheckMario())
+            {
+                MessageBox.Show("This only works with ASM. Apply ASM first.");
+                return;
+            }
+            //10e8ea
+            int textLocation = 0x10e8ea;
+            string str = rom.ReadString(textLocation);
+            var result = Prompt.ShowDialog("Overworld  Text", "Overworld  Text",str);
+            if (result.Length >= 30)
+            {
+                MessageBox.Show("Too long of string. Must be below 30 chars");
+                overworldTextversionNumToolStripMenuItem_Click(0, new EventArgs());
+                return;
+            }
+            if (result.Length <= 0)
+                return;
+            int i = 0;
+            rom.WriteString(textLocation, result);
+            rom.Write8(textLocation + result.Length, 0);
+            MessageBox.Show("Done");
+
+        }
+
+        private void show3eToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            LevelIDDisplay levelIDDisplay = new LevelIDDisplay(rom.levelNameByCode.Values.ToArray());
+            levelIDDisplay.Show();
+        }
+
+        private void checkBox_drawHitboxes_CheckedChanged(object sender, EventArgs e)
+        {
+            DrawScreen();
+        }
+
+        private void imageImporterToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            ImageImporter importer = new ImageImporter(rom);
+            if (importer.ShowDialog() == DialogResult.OK)
+            {
+            }
         }
     }
 }

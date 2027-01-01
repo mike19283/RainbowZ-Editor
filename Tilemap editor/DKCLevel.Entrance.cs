@@ -9,6 +9,7 @@ namespace Tilemap_editor
         public List<Entrance> entrances = new List<Entrance>();
         public List<VerticalCamera> verticalCameras = new List<VerticalCamera>();
         public bool autoconnectVertical = false;
+        public Dictionary<string, int> vCamAbsolute = new Dictionary<string, int>();
 
         public List<Entrance> GetEntrancesByLevel()
         {
@@ -18,24 +19,104 @@ namespace Tilemap_editor
             List<Entrance> @return = new List<Entrance>();
             for (int i = 1; i < 0xe5; i++)
             {
-                var entrance = rom.levelNameByCode[i];
-                var index = i * 4;
-                var offset = 0xBCBEF0 + index;
-                bool checkpoint = entrance.Contains("Save");
-                if (checkpoint && Global.bindCheckpoints)
-                    continue;
-                if (i == 0x16 && Global.bind1_1)
-                    continue;
-                if (entrance.Contains("- Bonus") || entrance.Contains("Kong's Cabin") || entrance.Contains("empty") || entrance.Contains("empty") || entrance.Contains("full"))
-                    continue;
-                if (entrance.Contains(lvlName))
+                if (!rom.isBonus.ContainsKey(levelCode))
                 {
-                    // i == code
-                    @return.Add(new Entrance(offset, rom, this, i));                    
+
+                    var entrance = rom.levelNameByCode[i];
+                    var index = i * 4;
+                    var offset = 0xBCBEF0 + index;
+                    bool checkpoint = entrance.Contains("Save");
+                    if (checkpoint && Global.bindCheckpoints)
+                        continue;
+                    if (i == 0x16 && Global.bind1_1)
+                        continue;
+                    if (levelCode != 0x6d && entrance.Contains("- Bonus") || entrance.Contains("Kong's Cabin") || entrance.Contains("empty") || entrance.Contains("empty") || entrance.Contains("full"))
+                        continue;
+                    if (entrance.Contains(lvlName))
+                    {
+                        // i == code
+                        @return.Add(new Entrance(offset, rom, this, i));
+                    }
+
                 }
+                else
+                {
+                    string str = lvlName;
+                    var entrance = rom.levelNameByCode[i];
+                    var index = i * 4;
+                    var offset = 0xBCBEF0 + index;
+                    bool checkpoint = entrance.Contains("Save");
+                    if (checkpoint && Global.bindCheckpoints)
+                        continue;
+                    if (i == 0x16 && Global.bind1_1)
+                        continue;
+                    if (levelCode != 0x6d && !entrance.Contains("- Bonus") || entrance.Contains("Kong's Cabin") || entrance.Contains("empty") || entrance.Contains("empty") || entrance.Contains("full"))
+                        continue;
+                    if (i == levelCode)
+                    {
+                        // i == code
+                        @return.Add(new Entrance(offset, rom, this, i));
+                    }
+
+
+                }
+            }
+
+            //@return.Add(new Entrance(offset, rom, this, i));
+            switch (levelCode)
+            {
+                case 0xe0:
+                    @return.Add(BossEntrance(0xe0));
+                    break;
+                case 0xe1:
+                    @return.Add(BossEntrance(0xe1));
+                    break;
+                case 0xe2:
+                    @return.Add(BossEntrance(0xe2));
+                    break;
+                case 0xe3:
+                    @return.Add(BossEntrance(0xe3));
+                    break;
+                case 0xe4:
+                    @return.Add(BossEntrance(0xe4));
+                    break;
+                case 0xe5:
+                    @return.Add(BossEntrance(0xe5));
+                    break;
+                case 0x47:
+                    @return.Add(BossEntrance(0x47));
+                    break;
+                case 0x4c:
+                    @return.Add(BossEntrance(0x4c));
+                    break;
+                case 0x5c:
+                    @return.Add(BossEntrance(0x5c));
+                    break;
+                case 0x6c:
+                    @return.Add(BossEntrance(0x6c));
+                    break;
+                case 0xd2:
+                    @return.Add(BossEntrance(0xd2));
+                    break;
+                case 0xd3:
+                    @return.Add(BossEntrance(0xd3));
+                    break;
+                case 0x34:
+                    @return.Add(BossEntrance(0x34));
+                    break;
+                default:
+                    break;
             }
             return @return;
         }
+
+        private Entrance BossEntrance(int code)
+        {
+            var offset = 0xBCBEF0 + code * 4;
+
+            return new Entrance(offset, rom, this, code);
+        }
+
         public void WriteEntrancesToROM()
         {
             foreach (var entrance in entrances)
@@ -52,8 +133,6 @@ namespace Tilemap_editor
             if (rom.IsVertical(levelCode))
             {
                 verticalCameras = new List<VerticalCamera>();
-                // FIXME
-                WriteLayersToROM();
 
 
                 int offset;
@@ -87,17 +166,63 @@ namespace Tilemap_editor
                 }
                 //Clipboard.SetText(temp);
 
+                for (int i = 0; i < @return.Count; i++)
+                {
+                    var vCam = @return[i];
+                    foreach (var connection in vCam.vConnections)
+                    {
+                        if (!connection.relative)
+                        {
+                            for (int j = 0; j < @return.Count; j++)
+                            {
+                                var vCam2 = @return[j];
+                                if (vCam2.absoluteIndex == connection.nextIndex)
+                                {
+                                    string key = $"{i.ToString("X")},{connection.connectionIndex.ToString("X")}";
+
+                                    vCamAbsolute[key] = j;
+                                    connection.nextIndex = j;
+                                }
+                            }
+                        }
+                    }
+                }
+
             }
+
 
             return @return;
         }
-        private void WriteVcamsToROM()
+        public void WriteVcamsToROM()
         {
             if (!rom.IsVertical(levelCode))
                 return;
 
+            foreach (var vcam in verticalCameras)
+            {
+                for (int i = 0; i < vcam.vConnections.Count; i++)
+                {
+                    if (!vcam.vConnections[i].relative)
+                    {
+                        //vcam.vConnections.RemoveAt(i);
+                    }
+                }
+            }
 
-            if (CheckSizeOfVerticalCameras())
+            int size = SizeOfVerticalCameras();
+            string sizeStr = $"Size is { size.ToString("X")}.";
+            //MessageBox.Show(sizeStr);
+            if (!CheckSizeOfVerticalCameras())
+            {
+                string str = $"Size is potentially too big. Size is {size.ToString("X")}. Continue?";
+                if (MessageBox.Show(str, "WARNING", MessageBoxButtons.YesNo, MessageBoxIcon.Error) == DialogResult.No)
+                {
+                    return;
+                }
+            }
+
+
+            if (true)
             {
                 // Write new pointers
                 int offset;
@@ -120,13 +245,13 @@ namespace Tilemap_editor
                     var cam = verticalCameras[i];
                     cam.address = 0xb80000 + pointer + offset;
 
+                    rom.Write16(startAddress, pointer);
                     // Modify
                     startAddress += 2;
                     // Leave for now
                     //if (startAddress == endAddress)
                     //    break;
                     pointer += cam.GetBytes().Length;
-                    rom.Write16(startAddress, pointer);
 
                 }
                 while (startAddress < endAddress - 2)
@@ -149,7 +274,7 @@ namespace Tilemap_editor
             }
         }
 
-        private bool CheckSizeOfVerticalCameras()
+        public int SizeOfVerticalCameras()
         {
             int offset;
             if (levelCode == 0x6d)
@@ -166,20 +291,51 @@ namespace Tilemap_editor
             int dif = (end - start + 2) / 2;
             if (dif < verticalCameras.Count)
             {
-                return false;
+                return verticalCameras.Count * 0x10000;
             }
 
-            ushort endAddressOG = rom.Read16(end + 2);
-            ushort startAddressOG = rom.Read16(start);
+            int endAddressOG = rom.Read16(end + 2);
+            if (levelCode == 0x6d)
+            {
+                endAddressOG = 0xb423;
+            }
+            int startAddressOG = rom.Read16(start);
             int romSize = endAddressOG - startAddressOG;
             int potentialSize = 0;
             foreach (var vCam in verticalCameras)
             {
+                int z = verticalCameras.IndexOf(vCam);
                 potentialSize += vCam.GetBytes().Length;
             }
-            return (potentialSize <= romSize);
+            return (potentialSize);
         }
-        private void AutoconnectVerticalCameras ()
+        private bool CheckSizeOfVerticalCameras()
+        {
+            int size = SizeOfVerticalCameras();
+            int offset;
+            if (levelCode == 0x6d)
+            {
+                offset = 0xb35f;
+            }
+            else
+            {
+                offset = 0xab8c;
+            }
+
+            int start = 0xb80000 + offset + rom.verticalCameraStart[levelCode];
+            int end = 0xb80000 + offset + rom.verticalCameraEnd[levelCode];
+            ushort endAddressOG = rom.Read16(end + 2);
+            if (levelCode == 0x6d)
+            {
+                endAddressOG = 0xb423;
+            }
+            ushort startAddressOG = rom.Read16(start);
+            int romSize = endAddressOG - startAddressOG;
+
+            return size <= romSize;
+
+        }
+        private void AutoconnectVerticalCameras()
         {
             Dictionary<string, string> oppositeDirectionLUT = new Dictionary<string, string>()
             {

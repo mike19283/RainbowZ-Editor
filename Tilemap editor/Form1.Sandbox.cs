@@ -23,23 +23,36 @@ namespace Tilemap_editor
         public int dragTile = 0;
         public int highLightTimer = 0;
         public int highLightTimerMax = 100;
+        public int tileTimer = 0;
+        public int tileTimerMax = 10;
 
         private void pictureBox_tilemap_MouseDown(object sender, MouseEventArgs e)
         {
 
             if (thisLevel == null)
                 return;
-            if (thisLevel.te.scanned)
+            if (DKCLevel.te.scanned)
             {
                 return;
             }
 
             if (radioButton_editterrain.Checked)
             {
+                tileTimer = 0;
                 undoTilemap[stage].Push((int[,])thisLevel.tilemap.Clone());
-                switch (thisLevel.te.selectionMode)
+                switch (DKCLevel.te.selectionMode)
                 {
+                    // Select tile manual
                     case 0:
+                        if (e.Button == MouseButtons.Right)
+                        {
+                            int x = e.X / 32;
+                            int y = e.Y / 32;
+                            int selected = thisLevel.tilemap[x, y];
+                            DKCLevel.te.SelectTile(selected);
+                            return;
+                        }
+
                         if (!drag)
                         {
                             Regular(e);
@@ -73,7 +86,7 @@ namespace Tilemap_editor
                         }
                         break;
                     case 3:
-                        if (thisLevel.te.highlightOrPaste == "highlight")
+                        if (DKCLevel.te.highlightOrPaste == "highlight")
                         {
                             tempTilemap = thisLevel.TilemapDeepCopy();
 
@@ -127,15 +140,20 @@ namespace Tilemap_editor
         {
             if (thisLevel == null)
                 return;
+            if (tileTimer-- == 0)
+            {
+                tileTimer = tileTimerMax;
+            }
             if (radioButton_editterrain.Checked)
             {
-                switch (thisLevel.te.selectionMode)
+                switch (DKCLevel.te.selectionMode)
                 {
                     case 0:
                         if (drag && dragTile != 0)
                         {
-                            if (e.X % 0x20 == 0 || e.Y % 0x20 == 0)
+                            if (tileTimer-- == 0)
                             {
+                                tileTimer = tileTimerMax;
                                 tempTilemap = thisLevel.TilemapDeepCopy();
                                 int x = e.X / 0x20,
                                     y = e.Y / 0x20;
@@ -149,7 +167,7 @@ namespace Tilemap_editor
                     case 1:
                         if (thisLevel == null)
                             return;
-                        if (thisLevel.te.selectionMode == 0)
+                        if (DKCLevel.te.selectionMode == 0)
                             return;
                         if (!mouseDown)
                             return;
@@ -159,7 +177,7 @@ namespace Tilemap_editor
                         if (dif > 0)
                         {
                             int pos = 0;
-                            var select = thisLevel.te;
+                            var select = DKCLevel.te;
                             // Draw first tile
                             tempTilemap[startX + pos++, startY] = select.leftIndex;
 
@@ -195,7 +213,7 @@ namespace Tilemap_editor
                             startX *= 32;
                             startY *= 32;
                             Graphics g = Graphics.FromImage(bmp);
-                            g.DrawImage(thisLevel.te.stampImg, startX, startY);
+                            g.DrawImage(DKCLevel.te.stampImg, startX, startY);
                             g.DrawRectangle(new Pen(Color.White), startX, startY, 160, 160);
                             g.Dispose();
                             pictureBox_tilemap.Image = bmp;
@@ -206,7 +224,7 @@ namespace Tilemap_editor
                     case 3:
                         if (!mouseDown)
                             return;
-                        if (thisLevel.te.highlightOrPaste == "highlight")
+                        if (DKCLevel.te.highlightOrPaste == "highlight")
                         {
                             //Bitmap bmp;
                             //bmp = thisLevel.ReDrawTilemap(checkBox_grid.Checked);
@@ -267,14 +285,14 @@ namespace Tilemap_editor
 
             if (thisLevel == null)
                 return;
-            if (thisLevel.te.scanned)
+            if (DKCLevel.te.scanned)
             {
                 return;
             }
 
             if (radioButton_editterrain.Checked)
             {
-                switch (thisLevel.te.selectionMode)
+                switch (DKCLevel.te.selectionMode)
                 {
                     case 0:
                         if (drag && dragTile != 0)
@@ -288,7 +306,7 @@ namespace Tilemap_editor
                         }
                         break;
                     case 1:
-                        if (thisLevel.te.selectionMode == 0)
+                        if (DKCLevel.te.selectionMode == 0)
                             return;
                         if (mouseDown)
                         {
@@ -305,13 +323,15 @@ namespace Tilemap_editor
                         //DrawScreen();
                         return;
                     case 3:
-                        if (thisLevel.te.selectionMode == 0)
+                        if (DKCLevel.te.selectionMode == 0)
                             return;
                         if (mouseDown)
                         {
 
-                            if (thisLevel.te.highlightOrPaste == "highlight")
+                            if (DKCLevel.te.highlightOrPaste == "highlight")
                             {
+                                int xScroll = panel_playground.HorizontalScroll.Value;
+                                int yScroll = panel_playground.VerticalScroll.Value;
 
                                 Bitmap bmp;
                                 bmp = thisLevel.ReDrawTilemap(checkBox_grid.Checked);
@@ -382,7 +402,7 @@ namespace Tilemap_editor
                 return;
             if (radioButton_editterrain.Checked)
             {
-                switch (thisLevel.te.selectionMode)
+                switch (DKCLevel.te.selectionMode)
                 {
                     case 0:
                         drag = false;
@@ -392,7 +412,7 @@ namespace Tilemap_editor
 
                         if (thisLevel == null)
                             return;
-                        if (thisLevel.te.selectionMode == 0)
+                        if (DKCLevel.te.selectionMode == 0)
                             return;
                         mouseDown = false;
                         DrawScreen();
@@ -401,7 +421,7 @@ namespace Tilemap_editor
 
                         if (thisLevel == null)
                             return;
-                        if (thisLevel.te.selectionMode == 0)
+                        if (DKCLevel.te.selectionMode == 0)
                             return;
                         mouseDown = false;
                         //DrawScreen();
@@ -417,7 +437,7 @@ namespace Tilemap_editor
         private void Regular(MouseEventArgs e)
         {
             int x = e.X / 32, y = e.Y / 32;
-            int selection = thisLevel.te.selectedTileIndex;
+            int selection = DKCLevel.te.selectedTileIndex;
             thisLevel.tilemap[x, y] = selection;
 
             DrawScreen();
@@ -434,7 +454,7 @@ namespace Tilemap_editor
                 {
                     try
                     {
-                        var pointer = thisLevel.te.stamp[x][y];
+                        var pointer = DKCLevel.te.stamp[x][y];
                         if (pointer == 0)
                             continue;
 
@@ -601,69 +621,69 @@ namespace Tilemap_editor
                 // Set up paste hotkeys
                 if (e.KeyCode == Keys.C && e.Modifiers == Keys.Control)
                 {
-                    thisLevel.te.ChangeTab(3);
+                    DKCLevel.te.ChangeTab(3);
                 }
                 else if (e.KeyCode == Keys.V && e.Modifiers == Keys.Control)
                 {
-                    thisLevel.te.ChangeTab(3);
+                    DKCLevel.te.ChangeTab(3);
                 }
 
 
             }
             if (radioButton_editterrain.Checked &&
-                thisLevel.te.selectionMode == 3)
+                DKCLevel.te.selectionMode == 3)
             {
                 // Set up paste hotkeys
                 if (e.KeyCode == Keys.C && e.Modifiers == Keys.Control)
                 {
                     e.Handled = true;
-                    if (thisLevel.te.highlightOrPaste == "highlight")
+                    if (DKCLevel.te.highlightOrPaste == "highlight")
                     {
-                        thisLevel.te.button_copy_Click(0, new EventArgs());
+                        DKCLevel.te.button_copy_Click(0, new EventArgs());
                     }
                     else
                     {
-                        thisLevel.te.SetHighlight();
+                        DKCLevel.te.SetHighlight();
                     }
                 }
                 else if (e.KeyCode == Keys.V && e.Modifiers == Keys.Control)
                 {
                     e.Handled = true;
-                    if (thisLevel.te.highlightOrPaste == "highlight")
+                    if (DKCLevel.te.highlightOrPaste == "highlight")
                     {
-                        thisLevel.te.SetPaste();
+                        DKCLevel.te.SetPaste();
                     }
                     else
                     {
 
                     }
                 }
-                else if (e.KeyCode == Keys.X && e.Modifiers == Keys.Control && thisLevel.te.highlightOrPaste == "highlight")
+                else if (e.KeyCode == Keys.X && e.Modifiers == Keys.Control && DKCLevel.te.highlightOrPaste == "highlight")
                 {
                     e.Handled = true;
-                    thisLevel.te.button_cut_Click(0, new EventArgs());
+                    DKCLevel.te.button_cut_Click(0, new EventArgs());
                 }
-                else if (e.KeyCode == Keys.Delete && thisLevel.te.highlightOrPaste == "highlight")
+                else if (e.KeyCode == Keys.Delete && DKCLevel.te.highlightOrPaste == "highlight")
                 {
                     e.Handled = true;
-                    thisLevel.te.button_delete_Click(0, new EventArgs());
+                    DKCLevel.te.button_delete_Click(0, new EventArgs());
                 }
                 else if (e.KeyCode == Keys.Q && e.Modifiers == Keys.Control)
                 {
                     e.Handled = true;
-                    thisLevel.te.button_xFlipPaste_Click(0, new EventArgs());
+                    DKCLevel.te.button_xFlipPaste_Click(0, new EventArgs());
                 }
                 else if (e.KeyCode == Keys.W && e.Modifiers == Keys.Control)
                 {
                     e.Handled = true;
-                    thisLevel.te.button_yFlipPaste_Click(0, new EventArgs());
+                    DKCLevel.te.button_yFlipPaste_Click(0, new EventArgs());
                 }
             }
         }
         public void DragTile(object sender, KeyEventArgs e)
         {
             if (radioButton_editterrain.Checked &&
-                thisLevel.te.selectionMode == 0)
+                DKCLevel.te.selectionMode == 0)
             {
                 if (!drag)
                 {

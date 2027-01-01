@@ -88,7 +88,7 @@ namespace Tilemap_editor
                         var dest = Global.MoveSnapPoint(startBanana.X, startBanana.Y, proposedX, proposedY, snapPrecision);
                         bananaMouse.x = dest.X;
                         bananaMouse.y = dest.Y;
-
+                        bananaEdit.UpdateBEntity();
                         label_end.Text = $"({bananaMouse.x.ToString("X")},{bananaMouse.y.ToString("X")})";
 
                         Bitmap tempCopy = (Bitmap)screenCopy.Clone();
@@ -107,7 +107,7 @@ namespace Tilemap_editor
                     return;
                 if (bananaMouse != null)
                 {
-                    bananaEdit.MoveEntity(bananaMouse.x, bananaMouse.y, snapToolStripMenuItem.Checked);
+                    //bananaEdit.MoveEntity(bananaMouse.x, bananaMouse.y, snapToolStripMenuItem.Checked);
                     Cursor.Current = Cursors.Default;
                     bananaMouse = null;
 

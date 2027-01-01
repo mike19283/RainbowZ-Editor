@@ -48,6 +48,7 @@ namespace Tilemap_editor
             this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
             this.button_up = new System.Windows.Forms.Button();
             this.button_down = new System.Windows.Forms.Button();
+            this.timer1 = new System.Windows.Forms.Timer(this.components);
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_leftCam)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_lowerCamY)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_upperCamY)).BeginInit();
@@ -235,6 +236,11 @@ namespace Tilemap_editor
             this.button_down.UseVisualStyleBackColor = true;
             this.button_down.Click += new System.EventHandler(this.button_down_Click);
             // 
+            // timer1
+            // 
+            this.timer1.Enabled = true;
+            this.timer1.Tick += new System.EventHandler(this.timer1_Tick);
+            // 
             // CameraEdit
             // 
             this.AcceptButton = this.button_apply;
@@ -260,7 +266,6 @@ namespace Tilemap_editor
             this.Name = "CameraEdit";
             this.StartPosition = System.Windows.Forms.FormStartPosition.Manual;
             this.Text = "EntityEdit";
-            this.TopMost = true;
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_leftCam)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_lowerCamY)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_upperCamY)).EndInit();
@@ -291,5 +296,6 @@ namespace Tilemap_editor
         private System.Windows.Forms.ToolTip toolTip1;
         private System.Windows.Forms.Button button_up;
         private System.Windows.Forms.Button button_down;
+        private System.Windows.Forms.Timer timer1;
     }
 }

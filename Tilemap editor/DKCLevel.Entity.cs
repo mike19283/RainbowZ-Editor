@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
@@ -9,19 +10,41 @@ namespace Tilemap_editor
 {
     partial class DKCLevel
     {
+        int ogEndingAddress;
         public List<Entity> ScanObjectMap()
         {
+            if (Global.levelCode == 0)
+            {
+                Global.levelCode = levelCode;
+            }
             Entity.counter = 0;
             List<Entity> @return = new List<Entity>();
-            if (!rom.IsVertical(levelCode) || (new List<byte>() { 0xca, 0xc5, 0xc6 }).Contains((byte)levelCode))
+            int temp = rom.Read16(0xbd8000 | Global.levelCode * 2) | (Global.mod ? 0x430000 : 0xbd0000);
+
+            //if (rom.Read16(temp) != 0x9)
+            if (!rom.IsVertical(Global.levelCode) || (new List<byte>() { 0xca, 0xc5, 0xc6 }).Contains((byte)Global.levelCode))
             {
                 int address;
-                address = rom.Read16(0xbd8000 | levelCode * 2) | (Global.mod ?  0x430000 : 0xbd0000);
+                address = rom.Read16(0xbd8000 | Global.levelCode * 2) | (Global.mod ?  0x430000 : 0xbd0000);
                 entityMapOffset = address;
 
                 while (rom.Read16(address) != 0)
                 {
                     @return.Add(new Entity(address, rom, this));
+                    if (rom.Read16(address) == 5)
+                    {
+                        int setAddress = 0xbd0000 + rom.Read16(address + 6) + 8;
+                        while (rom.Read16(setAddress) != 0)
+                        {
+                            var setEntity = new Entity(setAddress, rom, this);
+                            setEntity.setEntity = true;
+                            @return.Add(setEntity);
+
+                            setAddress += 8;
+                        }
+
+                    }
+                    ogEndingAddress = address;
 
                     // Next object
                     address += 8;
@@ -33,26 +56,36 @@ namespace Tilemap_editor
                 List<VerticalLayer> vL = new List<VerticalLayer>();
 
                 int address, index = 0;
-                address = rom.Read16((Global.mod ? 0x436000 : 0xbd8000) | levelCode * 2) | 0xbd0000;
-                address = rom.Read16(address + 6) | 0xbd0000;
+                address = rom.Read16((Global.mod ? 0x436000 : 0xbd8000) | Global.levelCode * 2) | 0xbd0000;
 
 
-                while (rom.Read16(address) != 0x0000)
+                if (Global.levelCode != 0xa6)
                 {
-                	vL.Add(new VerticalLayer(index, this, rom, address));
-                	// Next object
-                	address += 8;
-                	index++;
+                    address = rom.Read16(address + 6) | 0xbd0000;
+                    while (rom.Read16(address) != 0x0000)
+                    {
+                        vL.Add(new VerticalLayer(index, this, rom, address));
+                        // Next object
+                        address += 8;
+                        index++;
+                    }
+
+                    vL.Add(new VerticalLayer(index, this, rom, address));
+                    int count = vL.Count;
+                    vL[count - 1].firstEntity = vL[count - 2].nextFirst;
+                    vL[count - 1].lastEntity = vL[count - 2].nextLast;
+
+                    foreach (var vertical in vL)
+                    {
+                        vertical.GetEntities_();
+
+                    }
+
                 }
-
-                vL.Add(new VerticalLayer(index, this, rom, address));
-                int count = vL.Count;
-                vL[count - 1].firstEntity = vL[count - 2].nextFirst;
-                vL[count - 1].lastEntity = vL[count - 2].nextLast;
-
-                foreach (var vertical in vL)
+                else
                 {
-                    vertical.GetEntities_();
+                    vL.Add(new VerticalLayer(index, this, rom));
+
                 }
 
 
@@ -67,6 +100,7 @@ namespace Tilemap_editor
 
         private int ScanForExtras(int address)
         {
+            availableSetAddresses = new List<int>();
             int @return = 0;
             var zeroes = Enumerable.Repeat((byte)0, 8).ToArray();
             var d = rom.rom.ToArray();
@@ -77,29 +111,64 @@ namespace Tilemap_editor
             }
             address += 8;
             arr = rom.ReadSubArray(address, 8, d);
+            extraEntitiesAddress = address;
 
             while (arr.SequenceEqual(zeroes))
             {
                 @return++;
+                availableSetAddresses.Add(address);
                 address += 8;
                 arr = rom.ReadSubArray(address, 8, d);
 
             }
-
+            extraEntitiesFinalAddress = address - 8;
+            availableSetAddresses.Remove(address - 8);
             return @return;
         }
 
         public void WriteObjectsToROM()
         {
+            int zeroSize = 0;
+            var zeroesOG = Enumerable.Repeat((byte)0, 8).ToArray();
+            bool endEarly = false;
+            int endEarlyAddress = -1;
+            List<int> seenAddresses = new List<int>();
             int address;
-            address = rom.Read16(0xbd8000 | levelCode * 2) | (Global.mod ? 0x430000 : 0xbd0000);
-            if (!rom.IsVertical(levelCode))
+            address = rom.Read16(0xbd8000 | Global.levelCode * 2) | (Global.mod ? 0x430000 : 0xbd0000);
+            var zeroEntities = entities.Where(e => !e.setEntity);
+            rom.WriteArrToROM(Enumerable.Repeat((byte)0, zeroEntities.Count()).ToArray(), address);
+
+            if (!rom.IsVertical(Global.levelCode))
             {
                 foreach (var entity in entities)
                 {
-                    entity.address = address;
-                    entity.WriteToROM();
-                    address += 8;
+                    if (!endEarly)
+                    {
+                        if (entity.type == 0)
+                        {
+                            endEarly = true;
+                            rom.WriteArrToROM(zeroesOG, address);
+                            address += 8;
+                            endEarlyAddress = address;
+                            continue;
+                        }
+                        if (!entity.setEntity)
+                        {
+                            entity.address = address;
+                            address += 8;
+                        }
+                        else
+                        {
+                            //entity.WriteToROM();
+                        }
+
+                        entity.WriteToROM();
+                    }
+                    else
+                    {
+                        rom.WriteArrToROM(zeroesOG, address);
+                        address += 8;
+                    }
                 }
             }
             else
@@ -108,33 +177,25 @@ namespace Tilemap_editor
                 {
                     foreach (var entity in layer.entities)
                     {
-                        entity.address = address;
+                        if (!entity.setEntity)
+                        {
+                            entity.address = address;
+                            address += 8;
+                        }
+                        else
+                        {
+
+                        }
                         entity.WriteToROM();
-                        address += 8;
                     }
                 }
 
             }
-            int zeroSize = 0;
-            var zeroesOG = Enumerable.Repeat((byte)0, 8).ToArray();
-
-            for (int i = address; true; i += 8)
-            {
-                var arr = rom.ReadSubArray(i, 8, rom.rom.ToArray());
-                if (arr.SequenceEqual(zeroesOG))
-                {
-                    zeroSize = (i - address) + 8;
-                    break;
-                }
-            }
-            var zeroesNew = Enumerable.Repeat((byte)0, zeroSize).ToArray();
-            rom.WriteArrToROM(zeroesNew, address);
-
 
         }
         public void OrderEntityList ()
         {
-            if (rom.IsVertical(levelCode))
+            if (rom.IsVertical(Global.levelCode))
             {
                 for (int i = 0; i < verticalLayers.Count; i++)
                 {
@@ -145,6 +206,28 @@ namespace Tilemap_editor
             else
             {
                 entities = entities.OrderBy(e => e.x).ToList();
+            }
+            return;
+        }
+
+        public void OrderEntityListStart (int start)
+        {
+            if (rom.IsVertical(Global.levelCode))
+            {
+                for (int i = 0; i < verticalLayers.Count; i++)
+                {
+                    var layer = verticalLayers[i];
+                    layer.entities = layer.entities.OrderBy(e => e.x).ToList();
+                }
+            }
+            else
+            {
+                var sub = entities.Skip(start).ToList();
+                sub = sub.OrderBy(e => e.x).ToList();
+                for (int j = 0; j + start < sub.Count; j++)
+                {
+                    entities[start + j] = sub[j];
+                }
             }
             return;
         }
@@ -180,12 +263,20 @@ namespace Tilemap_editor
         }
         public byte[] GetObjectMapFile()
         {
+            if (lvlName.Contains("Oil"))
+            {
+
+            }
             List<Entity> temp = new List<Entity>();
+            List<Entity> temp2 = new List<Entity>();
+            List<Entity> temp3 = new List<Entity>();
             foreach (var layer in verticalLayers)
             {
-                temp.AddRange(layer.entities);
+                entities.AddRange(layer.entities);
             }
-            temp.AddRange(entities);
+            temp3 = entities.Where(e => e.setEntity == false).ToList();
+
+            temp.AddRange(temp3);
             List<byte> @return = new List<byte>();
 
             foreach (var entity in temp)
@@ -199,7 +290,7 @@ namespace Tilemap_editor
         public byte[] GetLayersAsBytes()
         {
             List<byte> @return = new List<byte>();
-            var e = verticalLayers[0].entities;
+            var e = verticalLayers[0].entities.Where(el => el.setEntity == false).ToList(); ;
             int x = verticalLayers[0].x;
             int y = verticalLayers[0].y;
             @return.Add(1);
@@ -211,7 +302,7 @@ namespace Tilemap_editor
             @return.Add((byte)(y >> 8));
 
             @return.Add((byte)(e.Count));
-            e = verticalLayers[1].entities;
+            e = verticalLayers[1].entities.Where(el => el.setEntity == false).ToList(); 
             @return.Add((byte)(@return[8 - 1 - 1] + e.Count - 1));
             
 
@@ -219,7 +310,7 @@ namespace Tilemap_editor
             for (int i = 1; i < verticalLayers.Count - 1; i++)
             {
                 var vL = verticalLayers[i];
-                e = vL.entities;
+                e = vL.entities.Where(el => el.setEntity == false).ToList(); 
 
 
                 x = verticalLayers[i].x;
@@ -233,7 +324,7 @@ namespace Tilemap_editor
                 @return.Add((byte)(y >> 8));
 
                 @return.Add((byte)(@return[i * 8 - 2] + e.Count));
-                e = verticalLayers[i + 1].entities;
+                e = verticalLayers[i + 1].entities.Where(el => el.setEntity == false).ToList(); ;
                 @return.Add((byte)(@return[i * 8 - 1] + e.Count));
 
 
@@ -255,7 +346,9 @@ namespace Tilemap_editor
         }
         public void WriteLayersToROM ()
         {
-            if (!rom.IsVertical(levelCode))
+            int temp = rom.Read16(0xbd8000 | Global.levelCode * 2) | (Global.mod ? 0x430000 : 0xbd0000);
+
+            if (rom.Read16(temp) != 0x9)
                 return;
             int address = verticalLayers[0].address;
 
@@ -300,7 +393,7 @@ namespace Tilemap_editor
         }
         private void ReCountLayer (int layerAddress)
         {
-            int pointer = rom.Read16(0xbd8000 + levelCode * 2);
+            int pointer = rom.Read16(0xbd8000 + Global.levelCode * 2);
             int entityAddress = Global.mod ? 0x430000 + pointer : 0xbd0000 + pointer;
             int startEntityAddress = entityAddress;
             var entityCounts = CountEntitiesForLayer(entityAddress);
@@ -332,7 +425,7 @@ namespace Tilemap_editor
         private int[] CountEntitiesForLayer (int address)
         {
             List<int> @return = new List<int>();
-            int pointer = rom.Read16(0xbd8000 + levelCode * 2);
+            int pointer = rom.Read16(0xbd8000 + Global.levelCode * 2);
             address += 8;
             for (int entityCount = 0; rom.Read16(address - 8) != 0; address += 8, entityCount++)
             {

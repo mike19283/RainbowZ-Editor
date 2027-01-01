@@ -10,7 +10,7 @@ namespace Tilemap_editor
 {
     partial class Form1
     {
-        int bulkEndingCode = 0x68;
+        int bulkEndingCode = 0x50; // perils bonus 2
         List<ExportImport> datas = new List<ExportImport>();
         bool firstImport = false;
         private void exportStageToolStripMenuItem_Click(object sender, EventArgs e)
@@ -19,7 +19,6 @@ namespace Tilemap_editor
             GetStageForExport(stage);
 
             SaveFileDialog s = new SaveFileDialog();
-            s.Filter = "BIN (*.bin)|*.bin";
 
             if (s.ShowDialog() == DialogResult.OK)
             {
@@ -31,6 +30,8 @@ namespace Tilemap_editor
         private void GetStageForExport(List<byte> stage)
         {
             byte[] rainbowBytes = Encoding.ASCII.GetBytes("Rainbow19283");
+            byte[] zeroes = Enumerable.Repeat((byte)0, 8).ToArray();
+
             // 0
             stage.AddRange(thisLevel.WriteTilemapToFile());
             stage.AddRange(rainbowBytes);
@@ -66,6 +67,33 @@ namespace Tilemap_editor
             stage.Add(add);
             stage.AddRange(rainbowBytes);
 
+            // 12 - Export sets
+            List<byte> setEntities = GetSetEntities(zeroes);
+            stage.AddRange(setEntities);
+            stage.AddRange(rainbowBytes);
+        }
+
+        private List<byte> GetSetEntities(byte[] zeroes)
+        {
+            var setEntities = new List<byte>();
+            foreach (var ent in thisLevel.entities)
+            {
+                if (ent.type == 5)
+                {
+                    setEntities.AddRange(zeroes);
+                    // Export address
+                    var address = 0xbd0000 + ent.pointer + 8;
+                    byte[] addr = new byte[] { (byte)(address >> 16), (byte)(address >> 8), (byte)(address >> 0) };
+                    setEntities.AddRange(addr);
+                }
+                if (ent.setEntity)
+                {
+                    setEntities.AddRange(ent.GetEntityAsBytes());
+                }
+            }
+            setEntities.AddRange(zeroes);
+            setEntities = setEntities.Skip(8).ToList();
+            return setEntities;
         }
 
         private void importStageToolStripMenuItem_Click(object sender, EventArgs e)
@@ -76,7 +104,6 @@ namespace Tilemap_editor
                 return;
             }
             OpenFileDialog d = new OpenFileDialog();
-            d.Filter = "BIN (*.bin)|*.bin";
 
             if (d.ShowDialog() == DialogResult.OK)
             {
@@ -107,6 +134,7 @@ namespace Tilemap_editor
             {
                 // Objects
                 rom.WriteArrToROM(parts[1].ToArray(), thisLevel.verticalLayers[0].entities[0].address);
+                //ImportVerticalCameras(parts[2]);
             }
 
 
@@ -124,6 +152,12 @@ namespace Tilemap_editor
             // Path
             AddMultipleFromFile(parts[5].ToArray(), 8);
 
+
+
+            if (thisLevel.levelCode == 0xe5)
+            {
+
+            }
             // Attributes
             thisLevel.SetLevelAttributesImport(parts[6]);
 
@@ -147,6 +181,44 @@ namespace Tilemap_editor
                 {
                     LoadSch1eyBins();
                 }
+            }
+
+            // 12 Import set entities
+            ImportSets(parts);
+        }
+
+        private void ImportVerticalCameras(byte[] arr)
+        {
+            thisLevel.verticalCameras = new List<VerticalCamera>();
+            var parts = Global.SplitArray(arr, "Split");
+            foreach (var part in parts)
+            {
+                int addr = (part[0] << 0) | (part[1] << 8) | (part[2] << 16);
+                var array = part.Skip(3).ToArray();
+                rom.WriteArrToROM(array, addr);
+            }
+        }
+
+        private void ImportSets(List<byte[]> parts)
+        {
+            var part = parts[12];
+            int setIndex = 0;
+            while (part.Length != 0 && setIndex < part.Length)
+            {
+                int address = (part[setIndex++] << 16) | (part[setIndex++] << 8) |
+                    (part[setIndex++] << 0);
+                int j = 0;
+                for (int i = setIndex; part[i] != 0; i += 8, j += 8)
+                {
+                    var array = part.Skip(setIndex).Take(8).ToArray();
+                    rom.WriteArrToROM(array, address + j);
+                    setIndex += 8;
+                }
+                var zeroes = part.Skip(setIndex).Take(8).ToArray();
+                rom.WriteArrToROM(zeroes, address + j);
+
+                setIndex += 8;
+
             }
         }
 
@@ -197,7 +269,7 @@ namespace Tilemap_editor
         {
             List<byte> @return = new List<byte>();
             @return.AddRange(rom.Read16LDAForExport(0xb987ed)); // Squawks
-            @return.AddRange(rom.Read16LDAForExport(0xb6d150)); // K Rool
+            //@return.AddRange(rom.Read16LDAForExport(0xb6d150)); // K Rool
             @return.AddRange(rom.Read16LDAForExport(0xb8829b)); // Kong start
 
             foreach (var address in rom.WORLDTERMINATORS)
@@ -232,19 +304,20 @@ namespace Tilemap_editor
 
             for (int i = 0; true; i++)
             {
+                DKCLevel.bulk = true;
                 comboBox_stages.SelectedIndex = i;
                 comboBox_stages.Refresh();
                 string x = comboBox_stages.SelectedItem.ToString();
                 if (x == "")
                     continue;
                 Level_select_Click(0, new EventArgs());
-                if (thisLevel.levelCode == bulkEndingCode)
-                    break;
-                if (thisLevel.levelCode >= 0xe0)
+                if (thisLevel.levelCode >= 0xe6)
                     continue;
                 pictureBox_tilemap.Refresh();
                 GetStageForExport(bulk);
                 bulk.AddRange(bulkBytes);
+                if (thisLevel.levelCode == bulkEndingCode)
+                    break;
 
             }
 
@@ -317,23 +390,30 @@ namespace Tilemap_editor
 
                 for (int i = 0; true; i++)
                 {
+                    if (thisLevel != null)
+                        thisLevel.RefreshImport();
                     thisLevel = null;
                     comboBox_stages.SelectedIndex = i;
                     comboBox_stages.Refresh();
                     string x = comboBox_stages.SelectedItem.ToString();
                     if (x == "")
                         continue;
+                    if (comboBox_stages.Text.Contains("Black"))
+                    {
+
+                    }
                     Level_select_Click(0, new EventArgs());
                     pictureBox_tilemap.Refresh();
-                    if (thisLevel.levelCode == bulkEndingCode)
-                        break;
 
-                    if (thisLevel.levelCode >= 0xe0)
+
+                    if (thisLevel.levelCode >= 0xe6)
                     {
                         continue;
                     }
                     ImportStage(parts[index++]);
 
+                    if (thisLevel.levelCode == bulkEndingCode)
+                        break;
                 }
 
                 // Import misc

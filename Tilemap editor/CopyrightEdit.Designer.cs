@@ -34,6 +34,8 @@
             this.textBox_custom1 = new System.Windows.Forms.TextBox();
             this.button_apply = new System.Windows.Forms.Button();
             this.label2 = new System.Windows.Forms.Label();
+            this.textBox_nintendo1994 = new System.Windows.Forms.TextBox();
+            this.textBox_customYears = new System.Windows.Forms.TextBox();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox_preview)).BeginInit();
             this.SuspendLayout();
             // 
@@ -56,16 +58,15 @@
             // 
             // textBox_nintendo
             // 
-            this.textBox_nintendo.Location = new System.Drawing.Point(44, 29);
+            this.textBox_nintendo.Location = new System.Drawing.Point(85, 29);
             this.textBox_nintendo.Name = "textBox_nintendo";
-            this.textBox_nintendo.ReadOnly = true;
             this.textBox_nintendo.Size = new System.Drawing.Size(100, 20);
             this.textBox_nintendo.TabIndex = 5;
             this.textBox_nintendo.Text = "NINTENDO";
             // 
             // textBox_custom1
             // 
-            this.textBox_custom1.Location = new System.Drawing.Point(44, 64);
+            this.textBox_custom1.Location = new System.Drawing.Point(85, 64);
             this.textBox_custom1.Multiline = true;
             this.textBox_custom1.Name = "textBox_custom1";
             this.textBox_custom1.Size = new System.Drawing.Size(100, 103);
@@ -91,11 +92,29 @@
             this.label2.Text = "After hittiing apply, each\r\nline of the text you entered\r\nand the current system\'" +
     "s\r\nyear is written to ROM and\r\npreviewed for you";
             // 
+            // textBox_nintendo1994
+            // 
+            this.textBox_nintendo1994.Location = new System.Drawing.Point(13, 29);
+            this.textBox_nintendo1994.Name = "textBox_nintendo1994";
+            this.textBox_nintendo1994.Size = new System.Drawing.Size(66, 20);
+            this.textBox_nintendo1994.TabIndex = 7;
+            this.textBox_nintendo1994.Text = "1994";
+            // 
+            // textBox_customYears
+            // 
+            this.textBox_customYears.Location = new System.Drawing.Point(13, 64);
+            this.textBox_customYears.Multiline = true;
+            this.textBox_customYears.Name = "textBox_customYears";
+            this.textBox_customYears.Size = new System.Drawing.Size(66, 103);
+            this.textBox_customYears.TabIndex = 8;
+            // 
             // CopyrightEdit
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(481, 179);
+            this.Controls.Add(this.textBox_customYears);
+            this.Controls.Add(this.textBox_nintendo1994);
             this.Controls.Add(this.label2);
             this.Controls.Add(this.button_apply);
             this.Controls.Add(this.textBox_custom1);
@@ -119,5 +138,7 @@
         private System.Windows.Forms.TextBox textBox_custom1;
         private System.Windows.Forms.Button button_apply;
         private System.Windows.Forms.Label label2;
+        private System.Windows.Forms.TextBox textBox_nintendo1994;
+        private System.Windows.Forms.TextBox textBox_customYears;
     }
 }

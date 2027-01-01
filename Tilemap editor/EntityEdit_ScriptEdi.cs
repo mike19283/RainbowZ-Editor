@@ -13,106 +13,58 @@ namespace Tilemap_editor
     public partial class EntityEdit_ScriptEdi : Form
     {
         ROM rom;
-        int address;
+        public int address;
         DKCLevel thisLevel;
         List<Entity> scriptE = new List<Entity>();
         Form1 form;
+        Dictionary<string, string> dict;
 
-        public EntityEdit_ScriptEdi(ROM rom, int address, DKCLevel thisLevel, Form1 form)
+        public EntityEdit_ScriptEdi(ROM rom, Dictionary<string, string> dict)
         {
             InitializeComponent();
             this.rom = rom;
-            this.thisLevel = thisLevel;
-            this.address = address;
-            this.form = form;
+            this.dict = dict;
+            string[] keys = dict.Keys.ToArray();
+            listBox_setList.Items.AddRange(keys);
 
-            for (int i = address; rom.Read16(i) != 0; i += 8)
-            {
-                Entity entity = new Entity(i, rom, thisLevel);
-                scriptE.Add(entity);
-            }
-            listBox_entities.Items.AddRange(scriptE.ToArray());
-
-            listBox_entities.SelectedIndex = 0;
-        }
-
-        private void listBox_entities_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            if (listBox_entities.SelectedIndex < 0)
-            {
-                return;
-            }
-            try
-            {
-                var entity = (Entity)listBox_entities.SelectedItem;
-                numericUpDown_entityX.Value = Math.Abs(entity.x);
-                numericUpDown_entityY.Value = Math.Abs(entity.y);
-                numericUpDown_entityPointer.Value = Math.Abs(entity.pointer);
-                label_address.Text = entity.address.ToString("X6");
-
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(ex.Message);
-
-            }
+            listBox_setList.SelectedIndex = 0;
 
         }
 
-        private void button_selectEntity_Click(object sender, EventArgs e)
+        private void listBox_setList_SelectedIndexChanged(object sender, EventArgs e)
         {
-            try
+            listBox_set.Items.Clear();
+            string key = listBox_setList.SelectedItem.ToString();
+            string value = dict[key];
+            int address = 0xbd0000 | (Convert.ToInt32(value, 16));
+            address += 8;
+            for (; rom.Read16(address) != 0; address += 8)
             {
-                Popup pop = new Popup(rom, (int)numericUpDown_entityPointer.Value);
-                if (pop.ShowDialog() == DialogResult.OK)
-                {
-                    string select = pop.@object;
-                    int index = rom.objectIndexByString[select];
-                    int value = rom.objectCodeByIndex[index];
-                    numericUpDown_entityPointer.Value = value;
-                }
-            }
-            catch (Exception ex)
-            {
-                //MessageBox.Show(ex.Message);
-            }
+                int p = rom.Read16(address + 6);
+                int index = rom.objectIndexByCode[p];
+                string str = rom.objectStringByIndex[index];
+                listBox_set.Items.Add(str);
 
-
+            }
         }
 
-        private void button_apply_Click(object sender, EventArgs e)
+        private void listBox_setList_MouseDoubleClick(object sender, MouseEventArgs e)
         {
-            if (numericUpDown_entityPointer.Value < 0x8000)
+            button_select_Click(0, new EventArgs());
+        }
+
+        private void listBox_setList_MouseDown(object sender, MouseEventArgs e)
+        {
+            if (e.Button == MouseButtons.Right)
             {
-                MessageBox.Show("This applies ASM.", "WARNING");
-                if (MessageBox.Show("Continue?", "WARNING", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
-                {
-                    form.LoadSch1eyBins();
-                }
-                else
-                {
-                    return;
-                }
+                button_select_Click(0, new EventArgs());
             }
-            var entity = (Entity)listBox_entities.SelectedItem;
-            entity.x = (int)numericUpDown_entityX.Value;
-            entity.y = (int)numericUpDown_entityY.Value;
-            entity.pointer = (int)numericUpDown_entityPointer.Value;
-            var address = entity.address;
-            address &= (address > 0x7fffff ? 0x3fffff : 0xffffff);
-            string str = (address).ToString("x");
-            //Clipboard.SetText(str);
-            Global.entityEdit = true;
-            entity.WriteToROM();
+        }
 
-            int pointer = (int)numericUpDown_entityPointer.Value;
-
-            int index = listBox_entities.SelectedIndex;
-            listBox_entities.Items.Clear();
-            listBox_entities.Items.AddRange(scriptE.ToArray());
-            listBox_entities.SelectedIndex = index;
-
-
+        private void button_select_Click(object sender, EventArgs e)
+        {
+            address = Convert.ToInt32(dict[listBox_setList.SelectedItem.ToString()],16);
+            this.DialogResult = DialogResult.OK;
         }
     }
 }

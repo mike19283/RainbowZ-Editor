@@ -33,12 +33,12 @@ namespace Tilemap_editor
                 {
                     for (int x = 0; x < 32; x += 8)
                     {
-                        if (index + num >= tiles.Count)
+                        if (index + num >= Global.tiles.Count)
                             break;
                         try
                         {
                             var use = index + num++;
-                            var thisChar = tiles[use];
+                            var thisChar = Global.tiles[use];
                             //var bitplanes = thisChar.bitplanes;
                             //g.DrawImage(thisChar.DrawChar(bitplanes), x, y);
                         }
@@ -101,9 +101,9 @@ namespace Tilemap_editor
 
 
                 while (true)
-            {
-                int tile = rom.Read16(address);
-                if ((tile & 0x3fff) > metaSize)
+                {
+                    int tile = rom.Read16(address);
+                    if ((tile & 0x3fff) > metaSize)
                     {
                         throw new Exception("");
                     }
@@ -113,12 +113,12 @@ namespace Tilemap_editor
                         if (Global.mod && levelCode == 0xbf)
                         {
                             connectedTiles = new int[4]
-{
-                            rom.Read16(address - 2),
-                            rom.Read16(address + 2),
-                            rom.Read16(address - 0x20),
-                            rom.Read16(address + 0x20),
-};
+                            {
+                                rom.Read16(address - 2),
+                                rom.Read16(address + 2),
+                                rom.Read16(address - 0x20),
+                                rom.Read16(address + 0x20),
+                            };
 
                         }
                         else
@@ -146,10 +146,10 @@ namespace Tilemap_editor
 
                     }
                     foreach (var connect in connectedTiles)
-                {
-                    if ((connect & 0x3fff) > metaSize)
-                        throw new Exception();
-                }
+                    {
+                        if ((connect & 0x3fff) > metaSize)
+                            throw new Exception();
+                    }
              
                 int spot = address - theme;
                 int flips = tile & 0xc000;

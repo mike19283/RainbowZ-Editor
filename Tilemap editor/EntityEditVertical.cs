@@ -16,6 +16,7 @@ namespace Tilemap_editor
         DKCLevel thisLevel;
         Form1 form;
         int layer;
+        CrocPointEdit cpe = new CrocPointEdit();
 
         public EntityEditVertical(DKCLevel thisLevel, ROM rom, Form1 form, int layer)
         {
@@ -29,11 +30,30 @@ namespace Tilemap_editor
             var lay = thisLevel.verticalLayers[layer];
             listBox_entities.Items.AddRange(lay.entities.ToArray());
             listBox_entities.SelectedIndex = 0;
+
+            timer1.Enabled = true;
+
+            forRainbowMarioToolStripMenuItem.Checked = rom.CheckMario();
         }
 
         private void listBox_entities_SelectedIndexChanged(object sender, EventArgs e)
         {
+            foreach (var l in thisLevel.verticalLayers)
+            {
+                foreach (var ent in l.entities)
+                {
+                    ent.selected = false;
+                }
+            }
+            if (cpe.Visible)
+            {
+                cpe.Visible = false; 
+            }
+            OpenPointsEdit();
+            //crocPointsEditToolStripMenuItem_Click(0, new EventArgs());
+
             var entity = (Entity)listBox_entities.SelectedItem;
+            entity.selected = true;
             numericUpDown_entityType.Value = entity.type;
             numericUpDown_entityX.Value = entity.x;
             numericUpDown_entityY.Value = entity.y;
@@ -48,8 +68,9 @@ namespace Tilemap_editor
             {
                 string select = pop.@object;
                 int index = rom.objectIndexByString[select];
-                numericUpDown_entityPointer.Value = rom.objectCodeByIndex[index];
-
+                int pointer = rom.objectCodeByIndex[index];
+                numericUpDown_entityPointer.Value = pointer;
+                RainbowMario();
             }
 
         }
@@ -154,5 +175,142 @@ namespace Tilemap_editor
             pEdit.ShowDialog();
 
         }
+
+        private void checkBox_playerSpawn_CheckedChanged(object sender, EventArgs e)
+        {
+            Global.playerChecked = checkBox_playerSpawn.Checked;
+            form.DrawScreen();
+        }
+
+        private void mirrorToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Global.UpdateCrocPoints = false;
+            int xWidth = thisLevel.tilemap.GetLength(0) * 0x20;
+            var entities = thisLevel.verticalLayers[layer].entities;
+            if (layer == 0)
+            {
+                entities = entities.Skip(1).ToList();
+            }
+            foreach (var ent in entities)
+            {
+                int dif = xWidth - ent.x;
+                ent.x = dif;
+            }
+            foreach ( var curr in thisLevel.verticalLayers[layer].entities)
+            {
+                //FlipCroc(curr);
+            }
+            form.Level_select_Click(0, new EventArgs());
+            Global.UpdateCrocPoints = true;
+        }
+
+        private void button_flipVertical_Click(object sender, EventArgs e)
+        {
+            var curr = (Entity)listBox_entities.SelectedItem;
+            FlipCroc(curr);
+            form.Level_select_Click(0, new EventArgs());
+
+        }
+        private void FlipCroc (Entity curr)
+        {
+            if (curr.wram[0xd45] != 0x57)
+            {
+                //MessageBox.Show("Not Croc");
+                return;
+            }
+            List<CrocPoint> yFlipped = new List<CrocPoint>();
+            CrocPoint lastPoint = new CrocPoint(curr.x, curr.y);
+            int overall = 0;
+            foreach (var point in curr.crocPoints)
+            {
+                overall += point.relX * -2;
+                point.x += overall;
+            }
+            foreach (var croc in curr.crocPoints)
+            {
+                yFlipped.Insert(0, croc);
+            }
+            yFlipped.Add(lastPoint);
+            curr.x = yFlipped[0].x;
+            curr.y = yFlipped[0].y;
+            yFlipped = yFlipped.Skip(1).ToList();
+
+            curr.crocPoints = yFlipped;
+
+        }
+
+        private void crocPointsEditToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            var curr = (Entity)listBox_entities.SelectedItem;
+            if (cpe.Visible)
+            {
+                cpe.Visible = false;
+            }
+            if (curr.wram[0xd45] != 0x57)
+            {
+                return;
+            }
+            cpe = new CrocPointEdit(rom, curr, form, "Croc");
+            cpe.Show();
+        }
+        public void OpenPointsEdit()
+        {
+            var curr = (Entity)listBox_entities.SelectedItem;
+            if (cpe.Visible)
+            {
+                cpe.Visible = false;
+            }
+            if (curr.wram[0xd45] == 0x57)
+            {
+                cpe = new CrocPointEdit(rom, curr, form, "Croc");
+                cpe.Show();
+            }
+            if (curr.wram[0xd45] == 0x71)
+            {
+                cpe = new CrocPointEdit(rom, curr, form, "GnawtyWheel");
+                cpe.Show();
+            }
+
+
+        }
+
+
+        private void EntityEditVertical_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            cpe.Close();
+        }
+
+        private void button_flipAll_Click(object sender, EventArgs e)
+        {
+            foreach (var layer in thisLevel.verticalLayers)
+            {
+                foreach (var ent in layer.entities)
+                {
+                    FlipCroc(ent);
+                }
+            }
+
+            form.Level_select_Click(0, new EventArgs());
+
+        }
+
+        private void button_mirroorAllLayers_Click(object sender, EventArgs e)
+        {
+            for (int i = 0; i < thisLevel.verticalLayers.Count - 1; i++)
+            {
+                thisLevel.verticalLayers[i].x = 0x800 - thisLevel.verticalLayers[i].x;
+            }
+
+            thisLevel.WriteLayersToROM();
+            form.Level_select_Click(0, new EventArgs());
+
+        }
+
+        private void timer1_Tick(object sender, EventArgs e)
+        {
+            thisLevel = form.thisLevel;
+
+        }
     }
 }
+

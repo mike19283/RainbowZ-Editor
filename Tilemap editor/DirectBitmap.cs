@@ -27,6 +27,27 @@ namespace Tilemap_editor
             BitsHandle = GCHandle.Alloc(Bits, GCHandleType.Pinned);
             Bitmap = new Bitmap(width, height, width * 4, PixelFormat.Format32bppPArgb, BitsHandle.AddrOfPinnedObject());
         }
+        public DirectBitmap(Bitmap bmp)
+        {
+            int width = bmp.Width;
+            int height = bmp.Height;
+            Width = width;
+            Height = height;
+            Bits = new Int32[width * height];
+            BitsHandle = GCHandle.Alloc(Bits, GCHandleType.Pinned);
+            Bitmap = new Bitmap(width, height, width * 4, PixelFormat.Format32bppPArgb, BitsHandle.AddrOfPinnedObject());
+
+            for (int y = 0; y < height; y++)
+            {
+                for (int x = 0; x < width; x++)
+                {
+                    Color clr = bmp.GetPixel(x, y);
+                    SetPixel(x, y, clr);
+                }
+            }
+
+        }
+
 
         public void SetPixel(int index, Color colour)
         {
@@ -55,6 +76,41 @@ namespace Tilemap_editor
             Disposed = true;
             Bitmap.Dispose();
             BitsHandle.Free();
+        }
+        public void FlipX()
+        {
+            for (int y = 0; y * Width < Bits.Length; y++)
+            {
+                for (int x = 0; x < Width / 2; x++)
+                {
+                    int start = y * Width + x;
+                    int end = y * Width + Width - x - 1;
+
+                    Bits[start] ^= Bits[end];
+                    Bits[end] ^= Bits[start];
+                    Bits[start] ^= Bits[end];
+                }
+            }
+        }
+        public void FlipY()
+        {
+            for (int x = 0; x < Width; x++)
+            {
+                for (int y = 0; y < Bits.Length; y += Width)
+                {
+                    int start = x + y;
+                    int end = Bits.Length - Width + x - y * Width;
+
+                    Bits[start] ^= Bits[end];
+                    Bits[end] ^= Bits[start];
+                    Bits[start] ^= Bits[end];
+                }
+            }
+        }
+        public static DirectBitmap Clone(DirectBitmap bmp)
+        {
+            return new DirectBitmap(bmp.Bitmap);
+
         }
     }
 }

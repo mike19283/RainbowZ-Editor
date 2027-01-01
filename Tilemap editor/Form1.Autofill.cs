@@ -15,7 +15,7 @@ namespace Tilemap_editor
 
         public void AF_MouseClick (object sender, MouseEventArgs e)
         {
-            if (thisLevel == null || pictureBox_tilemap.Image == null || thisLevel.te.autofill != "autofill")
+            if (thisLevel == null || pictureBox_tilemap.Image == null || DKCLevel.te.autofill != "autofill")
                 return;
             if (!radioButton_editterrain.Checked)
                 return;
@@ -44,7 +44,7 @@ namespace Tilemap_editor
 
 
             int xMod = 0, yMod = 0;
-            int direction = thisLevel.te.autoUDLR;
+            int direction = DKCLevel.te.autoUDLR;
             switch (direction)
             {
                 case 0:
@@ -77,6 +77,8 @@ namespace Tilemap_editor
                 index = autotileIndex % possibleTiles.Count;
                 label_autoCurrentIndex.Text = $"{Global.HexToString(index + 1)} / {Global.HexToString(possibleTiles.Count)}";
                 thisLevel.tilemap[x + xMod, y + yMod] = placedTile;
+                int xScroll = panel_playground.HorizontalScroll.Value;
+                int yScroll = panel_playground.VerticalScroll.Value;
 
                 Bitmap bmp = thisLevel.ReDrawTilemap(checkBox_grid.Checked);
                 PictureboxSetter(bmp);

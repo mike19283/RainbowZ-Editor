@@ -20,11 +20,12 @@ namespace Tilemap_editor
             InitializeComponent();
             this.rom = rom;
             this.thisLevel = thisLevel;
-            style = rom.Read16(rom.ENTRANCESTYLE + thisLevel.levelCode * 2);
+            style = rom.Read16(rom.ENTRANCESTYLE + Global.levelCode * 2);
             var arr = rom.ENTRANCESTYLEBYCODE.Keys.ToList();
             int index = arr.IndexOf(style);
             listBox_entranceStyle.SelectedIndex = index;
-            numericUpDown_code.Value = thisLevel.levelCode;
+            numericUpDown_code.Value = Global.levelCode;
+            button_loadCode_Click(0, new EventArgs());
         }
 
         private void button_apply_Click(object sender, EventArgs e)
@@ -39,12 +40,15 @@ namespace Tilemap_editor
 
         private void button_loadCode_Click(object sender, EventArgs e)
         {
-            style = rom.Read16(rom.ENTRANCESTYLE + (int)numericUpDown_code.Value * 2);
+            int code = (int)numericUpDown_code.Value;
+            int address = rom.ENTRANCESTYLE + code * 2;
+            label_address.Text = address.ToString("X");
+            style = rom.Read16(address);
             var arr = rom.ENTRANCESTYLEBYCODE.Keys.ToList();
             int index = arr.IndexOf(style);
             listBox_entranceStyle.SelectedIndex = index;
             button_apply.Text = "Apply";
-
+            button_applySanity.Enabled = Global.ScanRelated(code, "start", thisLevel.relatedLevels);
         }
 
         private void button_applySanity_Click(object sender, EventArgs e)

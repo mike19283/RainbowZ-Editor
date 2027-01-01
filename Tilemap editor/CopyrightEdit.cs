@@ -27,7 +27,7 @@ namespace Tilemap_editor
 
             Bitmap bmp = DisplayImage(0x01F3E8, 0xc00, 0xe40450, 0x240, 0xb9c203, 0x200);
             pictureBox_preview.Image = bmp;
-
+            
             var og = File.ReadAllBytes("bins\\og copyright Offset - E40450.bin");
             if (Global.IntSequenceEqualsSNES(copyright,og))
             {
@@ -55,7 +55,7 @@ namespace Tilemap_editor
             if (copyright.SequenceEqual(temp))
             {
                 // 3 is copyright
-                string nintendo = "1994 " + textBox_nintendo.Text;
+                string nintendo = textBox_nintendo1994.Text + " " + textBox_nintendo.Text;
                 WriteWordToCopyright(nintendo, 4);
                 ApplyTilemap();
 
@@ -268,19 +268,34 @@ namespace Tilemap_editor
         private void button_apply_Click(object sender, EventArgs e)
         {
             copyright = new int[0x120];
+            // 3 is copyright
+            string nintendo = textBox_nintendo1994.Text + " " + textBox_nintendo.Text;
+
             string[] arr = textBox_custom1.Lines;
+            string[] years = textBox_customYears.Lines;
             int arrSize = arr.Length;
+
+            if (arr.Length < years.Length)
+            {
+                WriteWordToCopyright(nintendo, rowStarts[arrSize][0]);
+                ApplyTilemap();
+                MessageBox.Show("Incomplete data. Not written to.");
+                return;
+            }
+            else
+            {
+                years = AutoPrintYears(arr, years);
+            }
+
             if (arrSize < 8)
             {
-                // 3 is copyright
-                string nintendo = "1994 " + textBox_nintendo.Text;
                 WriteWordToCopyright(nintendo, rowStarts[arrSize][0]);
 
                 for (int i = 0; i < arrSize; i++)
                 {
                     if (arr[i].Length == 0)
                         continue;
-                    WriteWordToCopyright(DateTime.Now.Year + " " + arr[i], rowStarts[arrSize][i + 1]);
+                    WriteWordToCopyright(years[i] + " " + arr[i], rowStarts[arrSize][i + 1]);
 
                 }
                 ApplyTilemap();
@@ -293,6 +308,25 @@ namespace Tilemap_editor
             }
 
         }
+
+        private string[] AutoPrintYears(string[] arr, string[] years)
+        {
+            List<string> @return = new List<string>();
+            for (int i = 0; i < arr.Length; i++)
+            {
+                if (i < years.Length)
+                {
+                    @return.Add(years[i]);
+                }
+                else
+                {
+                    @return.Add(DateTime.Now.Year.ToString());
+                }
+
+            }
+            return @return.ToArray();
+        }
+
         private void WriteWordToCopyright(string str, int row)
         {
             int totalLength = str.Length;

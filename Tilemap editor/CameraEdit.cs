@@ -149,5 +149,11 @@ namespace Tilemap_editor
 
             listBox_entities.SelectedIndex = index + 1;
         }
+
+        private void timer1_Tick(object sender, EventArgs e)
+        {
+            thisLevel = form.thisLevel;
+
+        }
     }
 }

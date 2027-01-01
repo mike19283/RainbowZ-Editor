@@ -30,6 +30,8 @@ namespace Tilemap_editor
 
             bindCheckpointsToolStripMenuItem.Checked = Global.bindCheckpoints && rom.CheckSignature();
             bind11ToolStripMenuItem.Checked = Global.bind1_1 && rom.CheckSignature();
+
+            timer1.Enabled = true;
         }
 
         private void listBox_entities_SelectedIndexChanged(object sender, EventArgs e)
@@ -108,6 +110,12 @@ namespace Tilemap_editor
             Global.bind1_1 = !Global.bind1_1;
             bind11ToolStripMenuItem.Checked = Global.bind1_1;
             form.Level_select_Click(0, new EventArgs());
+
+        }
+
+        private void timer1_Tick(object sender, EventArgs e)
+        {
+            thisLevel = form.thisLevel;
 
         }
     }

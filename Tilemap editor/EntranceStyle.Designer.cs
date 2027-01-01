@@ -37,6 +37,7 @@
             this.label1 = new System.Windows.Forms.Label();
             this.label2 = new System.Windows.Forms.Label();
             this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
+            this.label_address = new System.Windows.Forms.Label();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_code)).BeginInit();
             this.SuspendLayout();
             // 
@@ -65,7 +66,7 @@
             // 
             // button_apply
             // 
-            this.button_apply.Location = new System.Drawing.Point(36, 133);
+            this.button_apply.Location = new System.Drawing.Point(36, 126);
             this.button_apply.Name = "button_apply";
             this.button_apply.Size = new System.Drawing.Size(75, 23);
             this.button_apply.TabIndex = 1;
@@ -76,7 +77,7 @@
             // 
             // button_applySanity
             // 
-            this.button_applySanity.Location = new System.Drawing.Point(36, 178);
+            this.button_applySanity.Location = new System.Drawing.Point(36, 155);
             this.button_applySanity.Name = "button_applySanity";
             this.button_applySanity.Size = new System.Drawing.Size(75, 23);
             this.button_applySanity.TabIndex = 2;
@@ -87,7 +88,7 @@
             // 
             // button_loadCode
             // 
-            this.button_loadCode.Location = new System.Drawing.Point(36, 70);
+            this.button_loadCode.Location = new System.Drawing.Point(36, 97);
             this.button_loadCode.Name = "button_loadCode";
             this.button_loadCode.Size = new System.Drawing.Size(75, 23);
             this.button_loadCode.TabIndex = 3;
@@ -100,7 +101,7 @@
             // 
             this.numericUpDown_code.Font = new System.Drawing.Font("Microsoft Sans Serif", 14F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.numericUpDown_code.Hexadecimal = true;
-            this.numericUpDown_code.Location = new System.Drawing.Point(36, 33);
+            this.numericUpDown_code.Location = new System.Drawing.Point(36, 62);
             this.numericUpDown_code.Maximum = new decimal(new int[] {
             255,
             0,
@@ -113,7 +114,7 @@
             // label1
             // 
             this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(36, 13);
+            this.label1.Location = new System.Drawing.Point(33, 46);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(60, 13);
             this.label1.TabIndex = 5;
@@ -122,17 +123,29 @@
             // label2
             // 
             this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(13, 204);
+            this.label2.Location = new System.Drawing.Point(12, 191);
             this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(116, 39);
+            this.label2.Size = new System.Drawing.Size(117, 52);
             this.label2.TabIndex = 6;
-            this.label2.Text = "WARNING! Starting as\r\nanimals has weird \r\nside effects!";
+            this.label2.Text = "WARNING! Starting as\r\nanimals has weird \r\nside effects! Starting as\r\nanimals is i" +
+    "ncomplete!";
+            // 
+            // label_address
+            // 
+            this.label_address.AutoSize = true;
+            this.label_address.Location = new System.Drawing.Point(36, 30);
+            this.label_address.Name = "label_address";
+            this.label_address.Size = new System.Drawing.Size(35, 13);
+            this.label_address.TabIndex = 7;
+            this.label_address.Text = "label3";
             // 
             // EntranceStyle
             // 
+            this.AcceptButton = this.button_loadCode;
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(422, 252);
+            this.Controls.Add(this.label_address);
             this.Controls.Add(this.label2);
             this.Controls.Add(this.label1);
             this.Controls.Add(this.numericUpDown_code);
@@ -158,5 +171,6 @@
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.ToolTip toolTip1;
         private System.Windows.Forms.Label label2;
+        private System.Windows.Forms.Label label_address;
     }
 }

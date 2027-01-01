@@ -19,7 +19,7 @@ namespace Tilemap_editor
             InitializeComponent();
             this.rom = rom;
             this.thisLevel = thisLevel;
-            numericUpDown_levelCode.Value = thisLevel.levelCode;
+            numericUpDown_levelCode.Value = Global.levelCode;
             button_load_Click(0, new EventArgs());
         }
 
@@ -34,7 +34,8 @@ namespace Tilemap_editor
 
         private void button_load_Click(object sender, EventArgs e)
         {
-            int offset = rom.COLORMATHBYLEVEL + (int)numericUpDown_levelCode.Value * 4;
+            int levelID = (int)numericUpDown_levelCode.Value;
+            int offset = rom.COLORMATHBYLEVEL + levelID * 4;
             numericUpDown_2131.Value = rom.Read8(offset + 0);
             int val = rom.Read16(offset + 1);
             numericUpDown_2132.Value = val;
@@ -46,6 +47,7 @@ namespace Tilemap_editor
             numericUpDown_b.Value = b;
 
             button_apply.Text = "Apply";
+            button_applySanity.Enabled = Global.ScanRelated(levelID, "start", thisLevel.relatedLevels);
         }
 
         private void button_apply_Click(object sender, EventArgs e)
