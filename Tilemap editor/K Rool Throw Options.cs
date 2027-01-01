@@ -26,6 +26,7 @@ namespace Tilemap_editor
                 pointer = 0x1af;
             else if (radioButton_3flinches.Checked)
                 pointer = 0x1b2;
+
             this.DialogResult = DialogResult.OK;
         }
     }

@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
             this.menuStrip1 = new System.Windows.Forms.MenuStrip();
             this.fileToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.loadFromEOMToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -54,6 +55,7 @@
             this.creditsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.neckyTokensToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.customCannonballsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.rNGCrownToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.editToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.copyToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.pasteToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -80,6 +82,7 @@
             this.button_addKvp = new System.Windows.Forms.Button();
             this.button_indirect = new System.Windows.Forms.Button();
             this.tabPage_indirect = new System.Windows.Forms.TabPage();
+            this.label45 = new System.Windows.Forms.Label();
             this.label44 = new System.Windows.Forms.Label();
             this.numericUpDown_endingX = new System.Windows.Forms.NumericUpDown();
             this.label42 = new System.Windows.Forms.Label();
@@ -171,6 +174,8 @@
             this.numericUpDown_kkrCrownPal = new System.Windows.Forms.NumericUpDown();
             this.button_kkrCball = new System.Windows.Forms.Button();
             this.button_kkrCrown = new System.Windows.Forms.Button();
+            this.timer_hotkeyDelay = new System.Windows.Forms.Timer(this.components);
+            this.button_mirror = new System.Windows.Forms.Button();
             this.menuStrip1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_key)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_value)).BeginInit();
@@ -263,7 +268,6 @@
             this.importFileToolStripMenuItem.Name = "importFileToolStripMenuItem";
             this.importFileToolStripMenuItem.Size = new System.Drawing.Size(172, 22);
             this.importFileToolStripMenuItem.Text = "Import";
-            this.importFileToolStripMenuItem.Visible = false;
             this.importFileToolStripMenuItem.Click += new System.EventHandler(this.importFileToolStripMenuItem_Click);
             // 
             // exportToolStripMenuItem
@@ -271,7 +275,6 @@
             this.exportToolStripMenuItem.Name = "exportToolStripMenuItem";
             this.exportToolStripMenuItem.Size = new System.Drawing.Size(172, 22);
             this.exportToolStripMenuItem.Text = "Export";
-            this.exportToolStripMenuItem.Visible = false;
             this.exportToolStripMenuItem.Click += new System.EventHandler(this.exportToolStripMenuItem_Click);
             // 
             // revertToolStripMenuItem
@@ -301,7 +304,8 @@
             this.unlockScreenToolStripMenuItem,
             this.creditsToolStripMenuItem,
             this.neckyTokensToolStripMenuItem,
-            this.customCannonballsToolStripMenuItem});
+            this.customCannonballsToolStripMenuItem,
+            this.rNGCrownToolStripMenuItem});
             this.insertToolStripMenuItem.Name = "insertToolStripMenuItem";
             this.insertToolStripMenuItem.Size = new System.Drawing.Size(48, 20);
             this.insertToolStripMenuItem.Text = "Insert";
@@ -427,6 +431,13 @@
             this.customCannonballsToolStripMenuItem.Text = "Custom cannonballs";
             this.customCannonballsToolStripMenuItem.Click += new System.EventHandler(this.customCannonballsToolStripMenuItem_Click);
             // 
+            // rNGCrownToolStripMenuItem
+            // 
+            this.rNGCrownToolStripMenuItem.Name = "rNGCrownToolStripMenuItem";
+            this.rNGCrownToolStripMenuItem.Size = new System.Drawing.Size(183, 22);
+            this.rNGCrownToolStripMenuItem.Text = "RNG Crown";
+            this.rNGCrownToolStripMenuItem.Click += new System.EventHandler(this.rNGCrownToolStripMenuItem_Click);
+            // 
             // editToolStripMenuItem
             // 
             this.editToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
@@ -441,28 +452,28 @@
             // copyToolStripMenuItem
             // 
             this.copyToolStripMenuItem.Name = "copyToolStripMenuItem";
-            this.copyToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.copyToolStripMenuItem.Size = new System.Drawing.Size(160, 22);
             this.copyToolStripMenuItem.Text = "Copy (Ctrl+C)";
             this.copyToolStripMenuItem.Click += new System.EventHandler(this.copyToolStripMenuItem_Click);
             // 
             // pasteToolStripMenuItem
             // 
             this.pasteToolStripMenuItem.Name = "pasteToolStripMenuItem";
-            this.pasteToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.pasteToolStripMenuItem.Size = new System.Drawing.Size(160, 22);
             this.pasteToolStripMenuItem.Text = "Paste (Ctrl+V)";
             this.pasteToolStripMenuItem.Click += new System.EventHandler(this.pasteToolStripMenuItem_Click);
             // 
             // copyAToBToolStripMenuItem1
             // 
             this.copyAToBToolStripMenuItem1.Name = "copyAToBToolStripMenuItem1";
-            this.copyAToBToolStripMenuItem1.Size = new System.Drawing.Size(180, 22);
+            this.copyAToBToolStripMenuItem1.Size = new System.Drawing.Size(160, 22);
             this.copyAToBToolStripMenuItem1.Text = "Copy A to B";
             this.copyAToBToolStripMenuItem1.Click += new System.EventHandler(this.copyAToBToolStripMenuItem_Click);
             // 
             // fakeCreditsToolStripMenuItem
             // 
             this.fakeCreditsToolStripMenuItem.Name = "fakeCreditsToolStripMenuItem";
-            this.fakeCreditsToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.fakeCreditsToolStripMenuItem.Size = new System.Drawing.Size(160, 22);
             this.fakeCreditsToolStripMenuItem.Text = "Fake credits skip";
             this.fakeCreditsToolStripMenuItem.Click += new System.EventHandler(this.fakeCreditsToolStripMenuItem_Click);
             // 
@@ -693,6 +704,7 @@
             // 
             // tabPage_indirect
             // 
+            this.tabPage_indirect.Controls.Add(this.label45);
             this.tabPage_indirect.Controls.Add(this.label44);
             this.tabPage_indirect.Controls.Add(this.numericUpDown_endingX);
             this.tabPage_indirect.Controls.Add(this.label42);
@@ -729,6 +741,16 @@
             this.tabPage_indirect.TabIndex = 1;
             this.tabPage_indirect.Text = "Jumps";
             this.tabPage_indirect.UseVisualStyleBackColor = true;
+            // 
+            // label45
+            // 
+            this.label45.AutoSize = true;
+            this.label45.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label45.Location = new System.Drawing.Point(237, 131);
+            this.label45.Name = "label45";
+            this.label45.Size = new System.Drawing.Size(65, 13);
+            this.label45.TabIndex = 43;
+            this.label45.Text = "<-F3, F4->";
             // 
             // label44
             // 
@@ -1071,6 +1093,7 @@
             // 
             // tabPage_cballs
             // 
+            this.tabPage_cballs.Controls.Add(this.button_mirror);
             this.tabPage_cballs.Controls.Add(this.button_cballApplyData);
             this.tabPage_cballs.Controls.Add(this.button_cballApplyHeader);
             this.tabPage_cballs.Controls.Add(this.label16);
@@ -1819,6 +1842,21 @@
             this.button_kkrCrown.UseVisualStyleBackColor = true;
             this.button_kkrCrown.Click += new System.EventHandler(this.button_kkrCrown_Click);
             // 
+            // timer_hotkeyDelay
+            // 
+            this.timer_hotkeyDelay.Interval = 10;
+            this.timer_hotkeyDelay.Tick += new System.EventHandler(this.timer_hotkeyDelay_Tick);
+            // 
+            // button_mirror
+            // 
+            this.button_mirror.Location = new System.Drawing.Point(394, 217);
+            this.button_mirror.Name = "button_mirror";
+            this.button_mirror.Size = new System.Drawing.Size(75, 23);
+            this.button_mirror.TabIndex = 39;
+            this.button_mirror.Text = "Mirror";
+            this.button_mirror.UseVisualStyleBackColor = true;
+            this.button_mirror.Click += new System.EventHandler(this.button_mirror_Click);
+            // 
             // K_Rool_Edit
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -2024,5 +2062,9 @@
         private System.Windows.Forms.ToolStripMenuItem customCannonballsToolStripMenuItem;
         private System.Windows.Forms.Label label44;
         private System.Windows.Forms.NumericUpDown numericUpDown_endingX;
+        private System.Windows.Forms.ToolStripMenuItem rNGCrownToolStripMenuItem;
+        private System.Windows.Forms.Timer timer_hotkeyDelay;
+        private System.Windows.Forms.Label label45;
+        private System.Windows.Forms.Button button_mirror;
     }
 }

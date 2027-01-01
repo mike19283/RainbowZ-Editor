@@ -125,6 +125,7 @@
             // radioButton_sanity
             // 
             this.radioButton_sanity.AutoSize = true;
+            this.radioButton_sanity.Enabled = false;
             this.radioButton_sanity.Location = new System.Drawing.Point(17, 193);
             this.radioButton_sanity.Name = "radioButton_sanity";
             this.radioButton_sanity.Size = new System.Drawing.Size(54, 17);
@@ -132,7 +133,6 @@
             this.radioButton_sanity.TabStop = true;
             this.radioButton_sanity.Text = "Sanity";
             this.radioButton_sanity.UseVisualStyleBackColor = true;
-            this.radioButton_sanity.Click += new System.EventHandler(this.radioButton_sanity_Click);
             // 
             // Music_Picker
             // 

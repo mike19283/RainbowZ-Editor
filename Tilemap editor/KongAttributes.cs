@@ -16,10 +16,10 @@ namespace Tilemap_editor
         private string applied = "Applied";
         private int[] ATTRIBUTEADDRESSESLDA = new int[]
         {
-            0xbfb5a2, // Kong base walk speed
-            0xbfb567, // Kong base run speed
-            0xbfbd58, // Kong base stationary roll
-            0xbfbd65, // Kong base running roll
+            0xbfb5a2, // Kong base walk speed0
+            0xbfb567, // Kong base run speed1
+            0xbfbd58, // Kong base stationary roll2
+            0xbfbd65, // Kong base running roll3
             0xbfb6ea, // Kong base swimming x right
             0xbfb5d3, // Kong base swimming x left
             0xbea7d6, // Donkey takeoff speed
@@ -75,6 +75,10 @@ namespace Tilemap_editor
             int address = ATTRIBUTEADDRESSESLDA[listBox_attribute.SelectedIndex];
             int value = (int)numericUpDown_attrValue.Value;
             rom.Write16Skip1(address, value);
+            if (address == ATTRIBUTEADDRESSESLDA[3])
+            {
+                rom.Write16Skip1(0xbfbd7c, value);
+            }
             if (listBox_attribute.SelectedItem.ToString() == "Max roll speed")
             {
                 rom.Write16Skip1(0xbfbe02, value);

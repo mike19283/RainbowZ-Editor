@@ -15,6 +15,10 @@ namespace Tilemap_editor
 {
     public partial class Palette_Editor : Form
     {
+        Point selected = new Point(0, 0);
+        Color copied;
+
+        bool modifyAll = false;
         ROM rom;
         List<List<Color>> colors = new List<List<Color>>();
         List<List<Color>> colorsPreMod;
@@ -29,6 +33,10 @@ namespace Tilemap_editor
 
         public Palette_Editor(ROM rom, StoredData sd, int pointer = 0, bool bg = true)
         {
+            hue = 180;
+            saturation = 50;
+            luminance = 50;
+
             this.rom = rom;
             this.sd = sd;
             InitializeComponent();
@@ -175,7 +183,15 @@ namespace Tilemap_editor
                         g.FillRectangle(new SolidBrush(colors[i][j]), j * 20, i * 20, 20, 20);
                     }
                 }
+                Rectangle selectedRect = new Rectangle(selected.X * 20, selected.Y * 20, 20, 20);
+                g.DrawRectangle(new Pen(new SolidBrush(Color.Red), 5), selectedRect);
             }
+            Bitmap sel = new Bitmap(20, 20);
+            using (Graphics g = Graphics.FromImage(sel))
+            {
+                g.FillRectangle(new SolidBrush(copied), 0, 0, 20, 20);
+            }
+            pictureBox_copied.Image = sel;
             return (Bitmap)thisPalette.Clone();
         }
         public void ClearAllPictureBoxes(Control ctrl)
@@ -203,33 +219,40 @@ namespace Tilemap_editor
                 int x = m.X / 20;
                 int y = m.Y / 20;
 
-                bool exist = x - 1 > -1;
-                bool exist2 = x - 2 > -1;
+                selected = new Point(x, y);
+                DisplayPalette();
 
 
-                ColorDialog cdialog = new ColorDialog();
-                // Show a custom color history
-                cdialog.CustomColors = new int[]
+                if (checkBox_quickEdit.Checked)
                 {
+                    bool exist = x - 1 > -1;
+                    bool exist2 = x - 2 > -1;
+
+
+                    ColorDialog cdialog = new ColorDialog();
+                    // Show a custom color history
+                    cdialog.CustomColors = new int[]
+                    {
                     ColorTranslator.ToOle(colors[y][x]),
                     ColorTranslator.ToOle(exist? colors[y][x - 1] : new Color ()),
                     ColorTranslator.ToOle(exist2? colors[y][x - 2] : new Color ()),
 
-                };
+                    };
 
-                // Display selector and assign color where clicked 
-                if (cdialog.ShowDialog() == DialogResult.OK)
-                {
-                    colors[y][x] = cdialog.Color;
+                    // Display selector and assign color where clicked 
+                    if (cdialog.ShowDialog() == DialogResult.OK)
+                    {
+                        colors[y][x] = cdialog.Color;
 
-                    DisplayPalette();
+                        DisplayPalette();
 
-                    //colorsPreMod = null;
-                    // Reset HSL
-                    hue = 180;
-                    saturation = 50;
-                    luminance = 50;
+                        //colorsPreMod = null;
+                        // Reset HSL
+                        hue = 180;
+                        saturation = 50;
+                        luminance = 50;
 
+                    }
                 }
             }
         }
@@ -469,6 +492,9 @@ namespace Tilemap_editor
             //Task.Run(() =>
             //{
             chooseHSL = new Palette_HSLEdit(hue, saturation, luminance);
+            Palette_HSLEdit.hue = 180;
+            Palette_HSLEdit.sat = 50;
+            Palette_HSLEdit.lum = 50;
             chooseHSL.StartPosition = FormStartPosition.Manual;
             chooseHSL.Left = 200;
             chooseHSL.Top = 300;
@@ -691,6 +717,24 @@ namespace Tilemap_editor
         {
             GetBookmark("Custom");
         }
+
+        private void button_copy_Click(object sender, EventArgs e)
+        {
+            copied = colors[selected.Y][selected.X];
+            DisplayPalette();
+        }
+
+        private void button_paste_Click(object sender, EventArgs e)
+        {
+            if (copied == null)
+            {
+                MessageBox.Show("Copy something first!");
+                return;
+            }
+            colors[selected.Y][selected.X] = copied;
+            DisplayPalette();
+        }
+
         public void GetBookmark(string type)
         {
             Palette_Bookmarks bkmk;
@@ -715,19 +759,20 @@ namespace Tilemap_editor
         }
         private void timer_hsl_Tick(object sender, EventArgs e)
         {
-
-
-            hue = Palette_HSLEdit.hue;
-            saturation = Palette_HSLEdit.sat;
-            luminance = Palette_HSLEdit.lum;
-
-            // Change each color based on HSL
-            ChangeWholePalette();
-            DisplayPalette();
-
-            if (chooseHSL.DialogResult == DialogResult.OK)
+            if (chooseHSL != null)
             {
-                timer_hsl.Enabled = false;
+
+                hue = Palette_HSLEdit.hue;
+                saturation = Palette_HSLEdit.sat;
+                luminance = Palette_HSLEdit.lum;
+
+                ChangeWholePalette();
+                DisplayPalette();
+
+                if (chooseHSL.DialogResult == DialogResult.OK)
+                {
+                    timer_hsl.Enabled = false;
+                }
             }
         }
         public double[] GetAverageHSL()

@@ -32,6 +32,8 @@ namespace Tilemap_editor
         int startCannonball = 0xff7600;
         bool overflow;
         int enemyGroupIndex = 0;
+        int hotkeyDelayVal = 5;
+        int hotkeyDelay;
 
         public K_Rool_Edit(ROM rom, Form1 form)
         {
@@ -612,11 +614,41 @@ namespace Tilemap_editor
         }
         private void GlobalKeyDown(object sender, KeyEventArgs e)
         {
+            timer_hotkeyDelay.Enabled = true;
+            if (hotkeyDelay > 0)
+            {
+
+                return;
+            }
             if (e.KeyCode == Keys.S && ModifierKeys == Keys.Control)
             {
                 saveToROMToolStripMenuItem_Click(0, new EventArgs());
                 MessageBox.Show("Applied!");
+                hotkeyDelay = hotkeyDelayVal;
             }
+            if (e.KeyCode == Keys.F3 && tabControlkkreditor.SelectedIndex == 1)
+            {
+                ShiftAddress(-10);
+                hotkeyDelay = hotkeyDelayVal;
+            }
+            if (e.KeyCode == Keys.F4 && tabControlkkreditor.SelectedIndex == 1)
+            {
+                ShiftAddress(10);
+                hotkeyDelay = hotkeyDelayVal;
+            }
+
+        }
+        private void ShiftAddress(int shiftBy)
+        {
+            int address = (int)numericUpDown_pointer.Value;
+            address += shiftBy;
+            if (address < 0 || address > 0xffffff)
+            {
+                return;
+            }
+            numericUpDown_pointer.Value = address;
+
+            button_goto_Click(0, new EventArgs());
         }
 
         private void kvp_KeyPress(object sender, KeyEventArgs e)
@@ -1087,6 +1119,50 @@ namespace Tilemap_editor
             button_indirect_Click(0, new EventArgs());
 
         }
+
+        private void rNGCrownToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (!rom.CheckSignature())
+            {
+                MessageBox.Show("This applies ASM.", "WARNING");
+                if (MessageBox.Show("Continue?", "WARNING", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
+                {
+                    form.LoadSch1eyBins();
+                }
+                else
+                {
+                    return;
+                }
+            }
+            K_Rool_Throw_Options @throw = new K_Rool_Throw_Options();
+            int animationPointer = 0x1a8;
+            @throw.ShowDialog();
+            animationPointer = @throw.pointer;
+
+
+            var temp = comboBox_selectedIndex.SelectedIndex;
+            var toInsert = new KkrIndex();
+            toInsert.AddKeyValuePair(0x130d, 0x8009);
+            toInsert.AddKeyValuePair(0x0e89, 0x400);
+            toInsert.AddKeyValuePair(0x10d1, animationPointer);
+
+            data.Insert(comboBox_selectedIndex.SelectedIndex, toInsert);
+            SetCombobox();
+            comboBox_selectedIndex.SelectedIndex = temp;
+            button_apply_Click(0, new EventArgs());
+
+
+
+        }
+
+        private void timer_hotkeyDelay_Tick(object sender, EventArgs e)
+        {
+            if (hotkeyDelay > 0)
+            {
+                hotkeyDelay--;
+            }
+        }
+
     }
     public class KkrIndex
     {
@@ -1119,6 +1195,7 @@ namespace Tilemap_editor
             [0x8006] = "Unlock screen",
             [0x8007] = "Necky tokens",
             [0x8008] = "Enemies (Lower)",
+            [0x8009] = "RNG Crown",
         };
         public int address;
         public string type = "???";

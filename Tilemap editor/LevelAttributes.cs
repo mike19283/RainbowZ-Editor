@@ -31,22 +31,22 @@ namespace Tilemap_editor
             "Warpable", // 800
             "Kong Letter flag", // 1000
             "Quick Death flag", // 2000
-            "Pause Death flag", // 4000
+            "Pause Death - beta", // 4000
             "Multihit Diddy", // 8000
             "Unused",
         };
         string[] customAttributesByBit = new string[]
         {
             "Animal Token Restart", // 1
-            "Unused", // 2
-            "Unused", // 4
-            "Unused", // 8
-            "Unused", // 10
-            "Unused", // 20
-            "Unused", // 40
-            "Unused", // 80
-            "Unused", // 100
-            "Unused", // 200
+            "Start as Donkey", // 2
+            "Start as Diddy", // 4
+            "Start with 2 Kongs", // 8
+            "Start with 1 Kong", // 10
+            "Start as Opposite Kong", // 20
+            "Swap control (StopGo)", // 40
+            "Camera lock", // 80
+            "Camera Delay", // 100
+            "Random Enemy", // 200
             "Unused", // 400
             "Unused", // 800
             "Unused", // 1000
@@ -69,12 +69,17 @@ namespace Tilemap_editor
         public LevelAttributes(ROM rom, DKCLevel thisLevel, int attrAddress, Form1 form)
         {
             InitializeComponent();
-            this.rom = rom;            
-            this.levelCode = thisLevel.levelCode;
+            this.rom = rom;
+            //this.levelCode = thisLevel.levelCode;
+            this.levelCode = Global.levelCode;
             this.thisLevel = thisLevel;
             this.attrAddress = attrAddress;
             this.form = form;
             numericUpDown_levelCode.Value = levelCode;
+            if (attrAddress == rom.CUSTOMATTRIBUTES)
+            {
+                this.Text = "Custom Level Attributes";
+            }
 
             string[] allLevelsR = rom.levelNameByCode.Select(e =>
             {
@@ -180,6 +185,7 @@ namespace Tilemap_editor
             button_apply.Text = str;
             label_attr.Text = total.ToString("X4");
 
+            listBox_level_SelectedIndexChanged(0, new EventArgs());
             //this.DialogResult = DialogResult.OK;
         }
 
@@ -196,6 +202,9 @@ namespace Tilemap_editor
             toggle = true;
             button_apply.Text = "Apply";
             ReLoadAttributes();
+
+            radioButton_sanity.Checked = Global.CheckSanity((int)numericUpDown_levelCode.Value, attrAddress, 2, thisLevel.relatedLevels, rom);
+
         }
 
         private void button1_Click(object sender, EventArgs e)
@@ -225,7 +234,7 @@ namespace Tilemap_editor
 
         private void BitwiseModAttr(int total, char bitwise)
         {
-            for (int i = 0; i < 0xe6; i++)
+            for (int i = 1; i < 0xe6; i++)
             {
                 if (invalidCodes.IndexOf(i) != -1)
                     continue;
@@ -277,6 +286,7 @@ namespace Tilemap_editor
         {
             levelCode = (int)numericUpDown_levelCode.Value;
             listBox_level.SelectedIndex = Global.GetIndexOfCode(allLevels, levelCode);
+            listBox_level_SelectedIndexChanged(0, new EventArgs());
         }
 
         private void button_applySanity_Click(object sender, EventArgs e)
@@ -294,6 +304,8 @@ namespace Tilemap_editor
                 button_apply_Click(0, new EventArgs());
 
             }
+            listBox_level_SelectedIndexChanged(0, new EventArgs());
+
 
         }
     }

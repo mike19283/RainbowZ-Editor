@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Linq;
@@ -11,13 +12,51 @@ namespace Tilemap_editor
 {
     public static class Global
     {
+        public static int levelCode = 0;
+        public static Stopwatch debugStopwatch = new Stopwatch();
+        public static bool drawSpawnBox = false;
+        public static bool DrawScreen = true;
+        public static bool UpdateCrocPoints = true;
+        public static bool UpdateGnawtyPoints = true;
+        public static Dictionary<string, List<Bitmap>> tileDictionary = new Dictionary<string, List<Bitmap>>();
+        public static List<BananaPattern> bananaPatterns = null;
+        public static List<Bitmap> tiles;
+        public static Dictionary<string, Bitmap> entitySprites = new Dictionary<string, Bitmap>();
+        public static Bitmap banana;
+
+        public static bool playerChecked = true;
+        public static bool overrideASMCheck = false;
+        public static bool fullSave = false;
+        public static bool firstError = true;
+        public static bool writeTm = true;
+        public static bool writeEntities = true;
+        public static bool writeEntitiesTemp = true;
+        public static bool writePaths = true;
+        public static bool writeEntrances = true;
+        public static bool writeBananas = true;
+        public static bool writeCameras = true;
+
         public static bool editCheckpoint = false;
         public static bool edit1_1 = false;
-        public static bool bindCheckpoints = true;
-        public static bool bind1_1 = true;
+        public static bool bindCheckpoints = false;
+        public static bool bind1_1 = false;
         public static int editThisVerticalCam = -1;
         public static Color transparentClr = Color.Black;
         public static string emuPath = "C:\\Users\\mikem\\OneDrive\\TASwork\\snes9x-1.60-win32\\snes9x.exe";
+
+        internal static bool ScanRelated(int code, string v, List<LevelAndCode> relatedLevels)
+        {
+            string str = "";
+            foreach  (var kvp in relatedLevels)
+            {
+                if (code == kvp.code)
+                {
+                    str = kvp.str;
+                }
+            }
+            return str.Contains(v);
+        }
+
         public static string romPath = "test.smc";
         //public static string testROMpath = "C:\\Users\\mikem\\OneDrive\\Documents\\Visual Studio 2017\\DKC Projects++\\Tilemap editor\\Tilemap editor\\bin\\test.smc";
         public static string testROMpath = "test.smc";
@@ -29,6 +68,7 @@ namespace Tilemap_editor
         public static string pngImportPath = "C:\\Users\\mikem\\OneDrive\\Documents\\Visual Studio 2017\\DKC Projects++\\Image - SNES converter+\\Image - SNES converter\\bin\\Debug\\Image - SNES converter.exe";
         public static Stack<List<byte>> kkrClone = new Stack<List<byte>>();
         public static Stack<List<byte>> hexEditorClone = new Stack<List<byte>>();
+        public static string gameFilter = "ROM (*.smc;*.sfc)|*.smc;*.sfc";
 
         public static int backupVersion = 0;
 
@@ -267,6 +307,27 @@ namespace Tilemap_editor
             "Necky's Revenge",
             "Bumble B Rumble",
         };
+
+        internal static bool CheckSanity(int lvl, int arrayAddress, int indexSize, List<LevelAndCode> relatedLevels, ROM rom)
+        {
+            int index = (arrayAddress + (lvl << (indexSize - 1))) & 0x3fffff;
+            var data = rom.rom.Skip(index).Take(indexSize).ToArray();
+            foreach (var lvlCheck in relatedLevels)
+            {
+                int indexCheck = (arrayAddress + (lvlCheck.code << (indexSize - 1))) & 0x3fffff;
+                var dataCheck = rom.rom.Skip(indexCheck).Take(indexSize).ToArray();
+                if (!data.SequenceEqual(dataCheck))
+                {
+                    return false;
+                }
+
+            }
+
+            return true;
+
+            
+        }
+
         public static void DKCInit()
         {
             for (int i = 0; i < levelStringRaw.Length; i++)
@@ -285,12 +346,28 @@ namespace Tilemap_editor
 
         public static Dictionary<string, Dictionary<string, string>> backupLUT = new Dictionary<string, Dictionary<string, string>>();
 
-        public static string FileNameParse(string name)
+        public static string FileNameParse1(string name)
         {
+            var sw = new Stopwatch();
+            sw.Start();
             string str = "";
             var arr = name.Split('\\');
             str = arr[arr.Length - 1];
             str = str.Substring(0, str.Length - 4);
+            sw.Stop();
+            return str;
+        }
+        public static string FileNameParse(string name)
+        {
+            var sw = new Stopwatch();
+            sw.Start();
+            string str = "";
+            //var arr = name.Split('\\');
+            //str = arr[arr.Length - 1];
+            //str = str.Substring(0, str.Length - 4);
+            int index = name.LastIndexOf('\\');
+            str = name.Substring(index + 1, name.Length - index - 5);
+            sw.Stop();
             return str;
         }
         public static List<Bitmap> bananaImg;
@@ -731,13 +808,64 @@ namespace Tilemap_editor
             pointers.AddRange(scripts);
             return pointers.ToArray();
         }
+        public static int CountSetBits(int num)
+        {
+            int count = 0;
 
+            // Loop through each bit in the integer
+            while (num > 0)
+            {
+                // Check if the least significant bit is set
+                if ((num & 1) == 1)
+                    count++;
+
+                // Right shift the number to check the next bit
+                num >>= 1;
+            }
+
+            return count;
+        }
+        public static int FindLowestSetBitPosition(int num)
+        {
+            // If the number is 0, there are no set bits
+            if (num == 0)
+                return -1;
+
+            int position = 0;
+
+            // Iterate through each bit until the rightmost set bit is found
+            while ((num & 1) != 1)
+            {
+                // Right shift the number to check the next bit
+                num >>= 1;
+                position++;
+            }
+
+            return position;
+        }
+        public static int FindHighestSetBitPosition(int num)
+        {
+            if (num == 0)
+                return -1; // No bits are set
+
+            int position = 0;
+
+            // Keep shifting num to the right until it becomes zero
+            while (num != 0)
+            {
+                num >>= 1;
+                position++;
+            }
+
+            return position - 1; // Adjusting to get the correct position
+        }
 
 
     }
 
     public static class Prompt
     {
+        public static Font font = new Font("Microsoft Sans Serif", 16, FontStyle.Regular);
         public static string ShowDialog(string text, string caption)
         {
             Form prompt = new Form()
@@ -853,5 +981,168 @@ namespace Tilemap_editor
             }
             ShowPictureBox(bmp);
         }
+        public static int NumberInput(string caption)
+        {
+            Form prompt = new Form()
+            {
+                Width = 500,
+                Height = 150,
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                Text = caption,
+                StartPosition = FormStartPosition.CenterScreen
+            };
+            Label textLabel = new Label() { Left = 50, Top = 20, Width = 400, Text = "Enter in a value" };
+            NumericUpDown numericUpDown = new NumericUpDown() { Left = 50, Top = 50, Width = 100 };
+            Button confirmation = new Button() { Text = "Ok", Left = 350, Width = 100, Top = 70, DialogResult = DialogResult.OK };
+            confirmation.Click += (sender, e) => { prompt.Close(); };
+            prompt.Controls.Add(numericUpDown);
+            prompt.Controls.Add(confirmation);
+            prompt.Controls.Add(textLabel);
+            prompt.AcceptButton = confirmation;
+
+            return prompt.ShowDialog() == DialogResult.OK ? (int)numericUpDown.Value : -1;
+        }
+        public static int NumberInput(string caption, bool hex = false)
+        {
+            Form prompt = new Form()
+            {
+                Width = 500,
+                Height = 150,
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                Text = caption,
+                StartPosition = FormStartPosition.CenterScreen
+            };
+            Label textLabel = new Label() { Left = 50, Top = 20, Width = 400, Text = "Enter in an address" };
+            NumericUpDown numericUpDown = new NumericUpDown() { Left = 50, Top = 50, Width = 100 };
+            numericUpDown.Hexadecimal = hex;
+            numericUpDown.Maximum = 0xffff;
+            Button confirmation = new Button() { Text = "Ok", Left = 350, Width = 100, Top = 70, DialogResult = DialogResult.OK };
+            confirmation.Click += (sender, e) => { prompt.Close(); };
+            prompt.Controls.Add(numericUpDown);
+            prompt.Controls.Add(confirmation);
+            prompt.Controls.Add(textLabel);
+            prompt.AcceptButton = confirmation;
+
+            return prompt.ShowDialog() == DialogResult.OK ? (int)numericUpDown.Value : -1;
+        }
+        public static int NumberInput(string caption, int value)
+        {
+            Form prompt = new Form()
+            {
+                Width = 500,
+                Height = 150,
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                Text = caption,
+                StartPosition = FormStartPosition.CenterScreen
+            };
+            Label textLabel = new Label() { Left = 50, Top = 20, Width = 400, Text = "Enter in a value" };
+            NumericUpDown numericUpDown = new NumericUpDown() { Left = 50, Top = 50, Width = 100, Value = value };
+            Button confirmation = new Button() { Text = "Ok", Left = 350, Width = 100, Top = 70, DialogResult = DialogResult.OK };
+            confirmation.Click += (sender, e) => { prompt.Close(); };
+            prompt.Controls.Add(numericUpDown);
+            prompt.Controls.Add(confirmation);
+            prompt.Controls.Add(textLabel);
+            prompt.AcceptButton = confirmation;
+
+            return prompt.ShowDialog() == DialogResult.OK ? (int)numericUpDown.Value : -1;
+        }
+        public static int NumberInput(string caption, int value, bool hex)
+        {
+            Form prompt = new Form()
+            {
+                Width = 500,
+                Height = 150,
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                Text = caption,
+                StartPosition = FormStartPosition.CenterScreen
+            };
+            Label textLabel = new Label() { Left = 50, Top = 20, Width = 400, Text = "Enter in a value" };
+            NumericUpDown numericUpDown = new NumericUpDown() { Left = 50, Top = 50, Width = 100 };
+            if (hex)
+            {
+                numericUpDown.Hexadecimal = true;
+                numericUpDown.Maximum = 0xffff;
+            }
+            numericUpDown.Value = value;
+            Button confirmation = new Button() { Text = "Ok", Left = 350, Width = 100, Top = 70, DialogResult = DialogResult.OK };
+            confirmation.Click += (sender, e) => { prompt.Close(); };
+            prompt.Controls.Add(numericUpDown);
+            prompt.Controls.Add(confirmation);
+            prompt.Controls.Add(textLabel);
+            prompt.AcceptButton = confirmation;
+
+            return prompt.ShowDialog() == DialogResult.OK ? (int)numericUpDown.Value : -1;
+        }
+        public static int NumberInputHex(string caption, int value, bool hex = true)
+        {
+            Form prompt = new Form()
+            {
+                Width = 500,
+                Height = 150,
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                Text = caption,
+                StartPosition = FormStartPosition.CenterScreen
+            };
+            Label textLabel = new Label() { Left = 50, Top = 20, Width = 400, Text = "Enter in a value" };
+            NumericUpDown numericUpDown = new NumericUpDown() { Left = 50, Top = 50, Width = 100, Maximum = 0xffffff };
+            if (hex)
+            {
+                numericUpDown.Hexadecimal = true;
+            }
+            numericUpDown.Value = value;
+            Button confirmation = new Button() { Text = "Ok", Left = 350, Width = 100, Top = 70, DialogResult = DialogResult.OK };
+            confirmation.Click += (sender, e) => { prompt.Close(); };
+            prompt.Controls.Add(numericUpDown);
+            prompt.Controls.Add(confirmation);
+            prompt.Controls.Add(textLabel);
+            prompt.AcceptButton = confirmation;
+
+            return prompt.ShowDialog() == DialogResult.OK ? (int)numericUpDown.Value : -1;
+        }
+        public static string ShowComboBox(string caption, string[] arr)
+        {
+            Form prompt = new Form()
+            {
+                Width = 200,
+                Height = 150,
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                Text = caption,
+                StartPosition = FormStartPosition.CenterScreen
+            };
+            ComboBox comboBox = new ComboBox() { Left = 10, Top = 10, DropDownStyle = ComboBoxStyle.DropDownList, Font = font };
+            Button confirmation = new Button() { Text = "Ok", Left = 10, Width = 100, Top = 60, DialogResult = DialogResult.OK };
+            confirmation.Click += (sender, e) => { prompt.Close(); };
+            prompt.Controls.Add(comboBox);
+            prompt.Controls.Add(confirmation);
+            prompt.AcceptButton = confirmation;
+            comboBox.Items.AddRange(arr);
+            if (comboBox.Items.Count > 0)
+                comboBox.SelectedIndex = 0;
+
+            return prompt.ShowDialog() == DialogResult.OK ? comboBox.SelectedItem.ToString() : "";
+        }
+        public static string ShowListBox(string caption, string[] arr)
+        {
+            Form prompt = new Form()
+            {
+                Width = 200,
+                Height = 150,
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                Text = caption,
+                StartPosition = FormStartPosition.CenterScreen
+            };
+            ListBox listbox = new ListBox() { Left = 10, Top = 10, Font = font };
+            Button confirmation = new Button() { Text = "Ok", Left = 10, Width = 100, Top = 60, DialogResult = DialogResult.OK };
+            confirmation.Click += (sender, e) => { prompt.Close(); };
+            prompt.Controls.Add(listbox);
+            prompt.Controls.Add(confirmation);
+            prompt.AcceptButton = confirmation;
+            listbox.Items.AddRange(arr);
+            if (listbox.Items.Count > 0)
+                listbox.SelectedIndex = 0;
+
+            return prompt.ShowDialog() == DialogResult.OK ? listbox.SelectedItem.ToString() : "";
+        }
+
     }
 }

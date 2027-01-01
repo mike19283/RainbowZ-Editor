@@ -43,6 +43,7 @@
             this.button_load = new System.Windows.Forms.Button();
             this.button_applySanity = new System.Windows.Forms.Button();
             this.label4 = new System.Windows.Forms.Label();
+            this.radioButton_sanity = new System.Windows.Forms.RadioButton();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_levelCode)).BeginInit();
             this.SuspendLayout();
             // 
@@ -194,11 +195,24 @@
             this.label4.TabIndex = 16;
             this.label4.Text = "See the manual\r\nfor more info";
             // 
+            // radioButton_sanity
+            // 
+            this.radioButton_sanity.AutoSize = true;
+            this.radioButton_sanity.Enabled = false;
+            this.radioButton_sanity.Location = new System.Drawing.Point(337, 234);
+            this.radioButton_sanity.Name = "radioButton_sanity";
+            this.radioButton_sanity.Size = new System.Drawing.Size(54, 17);
+            this.radioButton_sanity.TabIndex = 17;
+            this.radioButton_sanity.TabStop = true;
+            this.radioButton_sanity.Text = "Sanity";
+            this.radioButton_sanity.UseVisualStyleBackColor = true;
+            // 
             // LevelAttributes
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(687, 261);
+            this.Controls.Add(this.radioButton_sanity);
             this.Controls.Add(this.label4);
             this.Controls.Add(this.button_applySanity);
             this.Controls.Add(this.button_load);
@@ -240,5 +254,6 @@
         private System.Windows.Forms.Button button_load;
         private System.Windows.Forms.Button button_applySanity;
         private System.Windows.Forms.Label label4;
+        private System.Windows.Forms.RadioButton radioButton_sanity;
     }
 }

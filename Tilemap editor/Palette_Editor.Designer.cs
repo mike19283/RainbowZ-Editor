@@ -40,6 +40,11 @@
             this.objectsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.customToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.panel_workZone = new System.Windows.Forms.Panel();
+            this.button_paste = new System.Windows.Forms.Button();
+            this.button_copy = new System.Windows.Forms.Button();
+            this.label6 = new System.Windows.Forms.Label();
+            this.pictureBox_copied = new System.Windows.Forms.PictureBox();
+            this.label5 = new System.Windows.Forms.Label();
             this.label4 = new System.Windows.Forms.Label();
             this.button_AddToBookmarks = new System.Windows.Forms.Button();
             this.button_modifyAll = new System.Windows.Forms.Button();
@@ -58,9 +63,10 @@
             this.timer_saveAs = new System.Windows.Forms.Timer(this.components);
             this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
             this.timer_hsl = new System.Windows.Forms.Timer(this.components);
-            this.label5 = new System.Windows.Forms.Label();
+            this.checkBox_quickEdit = new System.Windows.Forms.CheckBox();
             this.menuStrip1.SuspendLayout();
             this.panel_workZone.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBox_copied)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox_palette)).BeginInit();
             this.SuspendLayout();
             // 
@@ -141,6 +147,11 @@
             // 
             // panel_workZone
             // 
+            this.panel_workZone.Controls.Add(this.checkBox_quickEdit);
+            this.panel_workZone.Controls.Add(this.button_paste);
+            this.panel_workZone.Controls.Add(this.button_copy);
+            this.panel_workZone.Controls.Add(this.label6);
+            this.panel_workZone.Controls.Add(this.pictureBox_copied);
             this.panel_workZone.Controls.Add(this.label5);
             this.panel_workZone.Controls.Add(this.label4);
             this.panel_workZone.Controls.Add(this.button_AddToBookmarks);
@@ -162,11 +173,58 @@
             this.panel_workZone.Size = new System.Drawing.Size(800, 353);
             this.panel_workZone.TabIndex = 1;
             // 
+            // button_paste
+            // 
+            this.button_paste.Location = new System.Drawing.Point(188, 310);
+            this.button_paste.Name = "button_paste";
+            this.button_paste.Size = new System.Drawing.Size(75, 23);
+            this.button_paste.TabIndex = 17;
+            this.button_paste.Text = "Paste";
+            this.button_paste.UseVisualStyleBackColor = true;
+            this.button_paste.Click += new System.EventHandler(this.button_paste_Click);
+            // 
+            // button_copy
+            // 
+            this.button_copy.Location = new System.Drawing.Point(66, 310);
+            this.button_copy.Name = "button_copy";
+            this.button_copy.Size = new System.Drawing.Size(75, 23);
+            this.button_copy.TabIndex = 16;
+            this.button_copy.Text = "Copy";
+            this.button_copy.UseVisualStyleBackColor = true;
+            this.button_copy.Click += new System.EventHandler(this.button_copy_Click);
+            // 
+            // label6
+            // 
+            this.label6.AutoSize = true;
+            this.label6.Location = new System.Drawing.Point(667, 229);
+            this.label6.Name = "label6";
+            this.label6.Size = new System.Drawing.Size(40, 13);
+            this.label6.TabIndex = 15;
+            this.label6.Text = "Copied";
+            // 
+            // pictureBox_copied
+            // 
+            this.pictureBox_copied.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pictureBox_copied.Location = new System.Drawing.Point(713, 222);
+            this.pictureBox_copied.Name = "pictureBox_copied";
+            this.pictureBox_copied.Size = new System.Drawing.Size(20, 20);
+            this.pictureBox_copied.TabIndex = 14;
+            this.pictureBox_copied.TabStop = false;
+            // 
+            // label5
+            // 
+            this.label5.AutoSize = true;
+            this.label5.Location = new System.Drawing.Point(643, 97);
+            this.label5.Name = "label5";
+            this.label5.Size = new System.Drawing.Size(154, 91);
+            this.label5.TabIndex = 13;
+            this.label5.Text = resources.GetString("label5.Text");
+            // 
             // label4
             // 
             this.label4.AutoSize = true;
             this.label4.Font = new System.Drawing.Font("Microsoft Sans Serif", 14F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label4.Location = new System.Drawing.Point(78, 41);
+            this.label4.Location = new System.Drawing.Point(78, 10);
             this.label4.Name = "label4";
             this.label4.Size = new System.Drawing.Size(167, 24);
             this.label4.TabIndex = 12;
@@ -176,7 +234,7 @@
             // button_AddToBookmarks
             // 
             this.button_AddToBookmarks.Enabled = false;
-            this.button_AddToBookmarks.Location = new System.Drawing.Point(65, 311);
+            this.button_AddToBookmarks.Location = new System.Drawing.Point(65, 267);
             this.button_AddToBookmarks.Name = "button_AddToBookmarks";
             this.button_AddToBookmarks.Size = new System.Drawing.Size(198, 23);
             this.button_AddToBookmarks.TabIndex = 11;
@@ -237,7 +295,7 @@
             // textBox_offset
             // 
             this.textBox_offset.Font = new System.Drawing.Font("Microsoft Sans Serif", 14F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.textBox_offset.Location = new System.Drawing.Point(65, 214);
+            this.textBox_offset.Location = new System.Drawing.Point(65, 183);
             this.textBox_offset.MaxLength = 6;
             this.textBox_offset.Name = "textBox_offset";
             this.textBox_offset.Size = new System.Drawing.Size(198, 29);
@@ -248,7 +306,7 @@
             // 
             this.label3.AutoSize = true;
             this.label3.Font = new System.Drawing.Font("Microsoft Sans Serif", 14F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label3.Location = new System.Drawing.Point(62, 187);
+            this.label3.Location = new System.Drawing.Point(62, 156);
             this.label3.Name = "label3";
             this.label3.Size = new System.Drawing.Size(205, 24);
             this.label3.TabIndex = 6;
@@ -257,7 +315,7 @@
             // button_palette
             // 
             this.button_palette.Font = new System.Drawing.Font("Microsoft Sans Serif", 14F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.button_palette.Location = new System.Drawing.Point(65, 247);
+            this.button_palette.Location = new System.Drawing.Point(65, 216);
             this.button_palette.Name = "button_palette";
             this.button_palette.Size = new System.Drawing.Size(198, 33);
             this.button_palette.TabIndex = 5;
@@ -275,7 +333,7 @@
             "Object",
             "BG",
             "Custom"});
-            this.comboBox_palStyle.Location = new System.Drawing.Point(65, 73);
+            this.comboBox_palStyle.Location = new System.Drawing.Point(65, 42);
             this.comboBox_palStyle.Name = "comboBox_palStyle";
             this.comboBox_palStyle.Size = new System.Drawing.Size(198, 32);
             this.comboBox_palStyle.TabIndex = 5;
@@ -286,7 +344,7 @@
             // textBox_columns
             // 
             this.textBox_columns.Font = new System.Drawing.Font("Microsoft Sans Serif", 14F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.textBox_columns.Location = new System.Drawing.Point(182, 144);
+            this.textBox_columns.Location = new System.Drawing.Point(182, 113);
             this.textBox_columns.MaxLength = 3;
             this.textBox_columns.Name = "textBox_columns";
             this.textBox_columns.Size = new System.Drawing.Size(81, 29);
@@ -299,7 +357,7 @@
             // textBox_rows
             // 
             this.textBox_rows.Font = new System.Drawing.Font("Microsoft Sans Serif", 14F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.textBox_rows.Location = new System.Drawing.Point(65, 144);
+            this.textBox_rows.Location = new System.Drawing.Point(65, 113);
             this.textBox_rows.MaxLength = 2;
             this.textBox_rows.Name = "textBox_rows";
             this.textBox_rows.Size = new System.Drawing.Size(53, 29);
@@ -313,7 +371,7 @@
             // 
             this.label2.AutoSize = true;
             this.label2.Font = new System.Drawing.Font("Microsoft Sans Serif", 14F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label2.Location = new System.Drawing.Point(61, 117);
+            this.label2.Location = new System.Drawing.Point(61, 86);
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(57, 24);
             this.label2.TabIndex = 1;
@@ -323,7 +381,7 @@
             // 
             this.label1.AutoSize = true;
             this.label1.Font = new System.Drawing.Font("Microsoft Sans Serif", 14F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label1.Location = new System.Drawing.Point(178, 117);
+            this.label1.Location = new System.Drawing.Point(178, 86);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(85, 24);
             this.label1.TabIndex = 0;
@@ -342,14 +400,15 @@
             // 
             this.timer_hsl.Tick += new System.EventHandler(this.timer_hsl_Tick);
             // 
-            // label5
+            // checkBox_quickEdit
             // 
-            this.label5.AutoSize = true;
-            this.label5.Location = new System.Drawing.Point(643, 120);
-            this.label5.Name = "label5";
-            this.label5.Size = new System.Drawing.Size(154, 91);
-            this.label5.TabIndex = 13;
-            this.label5.Text = resources.GetString("label5.Text");
+            this.checkBox_quickEdit.AutoSize = true;
+            this.checkBox_quickEdit.Location = new System.Drawing.Point(668, 263);
+            this.checkBox_quickEdit.Name = "checkBox_quickEdit";
+            this.checkBox_quickEdit.Size = new System.Drawing.Size(75, 17);
+            this.checkBox_quickEdit.TabIndex = 18;
+            this.checkBox_quickEdit.Text = "Quick Edit";
+            this.checkBox_quickEdit.UseVisualStyleBackColor = true;
             // 
             // Palette_Editor
             // 
@@ -367,6 +426,7 @@
             this.menuStrip1.PerformLayout();
             this.panel_workZone.ResumeLayout(false);
             this.panel_workZone.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBox_copied)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox_palette)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
@@ -404,6 +464,11 @@
         private System.Windows.Forms.ToolTip toolTip1;
         private System.Windows.Forms.Timer timer_hsl;
         private System.Windows.Forms.Label label5;
+        private System.Windows.Forms.Button button_copy;
+        private System.Windows.Forms.Label label6;
+        private System.Windows.Forms.PictureBox pictureBox_copied;
+        private System.Windows.Forms.Button button_paste;
+        private System.Windows.Forms.CheckBox checkBox_quickEdit;
     }
 }
 

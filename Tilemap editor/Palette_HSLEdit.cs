@@ -13,6 +13,7 @@ namespace Tilemap_editor
 {
     public partial class Palette_HSLEdit : Form
     {
+        public static bool saved = false;
         public static int hue = 180;
         public static int sat = 50;
         public static int lum = 50;
@@ -22,7 +23,9 @@ namespace Tilemap_editor
 
         public Palette_HSLEdit(int h, int s, int l)
         {
+
             InitializeComponent();
+            saved = false;
 
             trackBars = new TrackBar[]
             {
@@ -55,6 +58,7 @@ namespace Tilemap_editor
 
         private void button_confirm_Click(object sender, EventArgs e)
         {
+            saved = true;
             this.DialogResult = DialogResult.OK;
         }
 

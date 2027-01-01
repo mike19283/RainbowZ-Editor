@@ -95,7 +95,7 @@
             // gotoToolStripMenuItem
             // 
             this.gotoToolStripMenuItem.Name = "gotoToolStripMenuItem";
-            this.gotoToolStripMenuItem.Size = new System.Drawing.Size(100, 22);
+            this.gotoToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
             this.gotoToolStripMenuItem.Text = "Goto";
             this.gotoToolStripMenuItem.Click += new System.EventHandler(this.gotoToolStripMenuItem_Click);
             // 
@@ -111,6 +111,7 @@
             this.MainMenuStrip = this.menuStrip1;
             this.Name = "HexEditor";
             this.Text = "HexEditor";
+            this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.HexEditor_FormClosing);
             this.menuStrip1.ResumeLayout(false);
             this.menuStrip1.PerformLayout();
             this.ResumeLayout(false);

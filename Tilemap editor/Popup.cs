@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -22,6 +23,7 @@ namespace Tilemap_editor
         private int _f25;
         private int _ff5;
         private int _fc1;
+        private int _d11;
         private int idCode;
         private int pointer;
         byte[] paramCountLut = new byte[] { 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 2, 2, 1, 2, 0, 3, 1, 1, 1 };
@@ -70,20 +72,70 @@ namespace Tilemap_editor
         int drawX = 3;
         int drawY = 10;
         StringFormat drawFormat = new StringFormat();
-        
+        Dictionary<string, Dictionary<string, string>> dict;
+
         public Popup(ROM rom, int pointer)
         {
             InitializeComponent();
             this.rom = rom;
             drawFormat.FormatFlags = StringFormatFlags.DirectionVertical;
+            var keyArr = rom.objectStringByPointer.Keys.ToArray();
+            dict = rom.sd.GetDict();
+            if (!dict.ContainsKey("Entities"))
+            {
+                dict["Entities"] = new Dictionary<string, string>();
+                for (int i = 0; i < rom.objectListRawBackup.Count; i++)
+                {
+                    dict["Entities"][i.ToString("X4")] = rom.objectListRawBackup[i];
+                }
+            }
+            //else if (dict["Entities"].Count != rom.objectListRawBackup.Count)
+            //{
+            //    var dif = dict["Entities"].Count - rom.objectListRawBackup.Count;
+            //    if (MessageBox.Show("Do you want to export your current names?", "Out of date", MessageBoxButtons.YesNo, MessageBoxIcon.Asterisk) == DialogResult.Yes)
+            //    {
+            //        exportNameListToolStripMenuItem_Click(0, new EventArgs());
+            //    }
 
+            //}
+            //NoRbs(rom, pointer);
+            rom.sd.SaveRbs();
+            YesRbs(rom, pointer);
+
+
+        }
+
+        private void NoRbs(ROM rom, int pointer)
+        {
+            var items = rom.sd.ReadCategory("Entities");
+            listBox_obj_list.Items.AddRange(rom.objectString.ToArray());
+            //listBox_obj_list.Items.AddRange(items.Values.ToArray());
+            listBox_obj_list.SelectedIndex = 0;
+            comboBox_category.Items.AddRange(rom.objectCategories.ToArray());
+            comboBox_category.SelectedIndex = 4;
+            if (rom.objectIndexByCode.ContainsKey(pointer))
+            {
+                listBox_obj_list.SelectedIndex = rom.objectIndexByCode[pointer];
+            }
+        }
+        private void YesRbs(ROM rom, int pointer)
+        {
+            listBox_obj_list.Items.Clear();
+
+            var items = rom.sd.ReadCategory("Entities");
+            //listBox_obj_list.Items.AddRange(rom.objectString.ToArray());
+            //rom.objectListRaw = items.Values.ToList();
+            //rom.ObjectParse();
+            rom.FreshObject(items);
             listBox_obj_list.Items.AddRange(rom.objectString.ToArray());
             listBox_obj_list.SelectedIndex = 0;
             comboBox_category.Items.AddRange(rom.objectCategories.ToArray());
             comboBox_category.SelectedIndex = 4;
-            if (pointer >= 0x8000)
+            if (rom.objectIndexByCode.ContainsKey(pointer))
+            {
                 listBox_obj_list.SelectedIndex = rom.objectIndexByCode[pointer];
-
+            }
+            listBox_obj_list.Refresh();
         }
 
         private void listBox_obj_list_DoubleClick(object sender, EventArgs e) => Confirm();
@@ -125,6 +177,7 @@ namespace Tilemap_editor
         {
             try
             {
+                defaultAnim = 0;
                 address &= 0xffff;
 
                 if (address > 0x8000)
@@ -166,6 +219,10 @@ namespace Tilemap_editor
                         if (command == 0x14c5)
                         {
                             _14c5 = value;
+                        }
+                        if (command == 0xd11)
+                        {
+                            _d11 = value;
                         }
                         switch (command)
                         {
@@ -258,7 +315,7 @@ namespace Tilemap_editor
             {
                 GetPointer(selection);
                 ReadScript(0xb50000 + pointer);
-                if (palettePointer != 0 && defaultAnim != 0)
+                if (palettePointer != 0 && (defaultAnim != 0 || _d11 != 0))
                     SetupGraphic();
                 if (idCode == 0x38)
                 {
@@ -311,7 +368,7 @@ namespace Tilemap_editor
         {
             int animationArray = rom.Read16(0xbe8572 + defaultAnim * 2);
             int indexPtr = 0xbe0000 + animationArray + index;
-            return rom.Read16(indexPtr);
+            return defaultAnim == 0 ? _d11 : rom.Read16(indexPtr);
         }
 
         private Bitmap DrawCannonDirections(Bitmap bmp)
@@ -358,5 +415,57 @@ namespace Tilemap_editor
             return bmp;
         }
 
+        private void renameToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            string item = listBox_obj_list.SelectedItem.ToString();
+            int index = rom.objectIndexByString[item];
+            string name = Prompt.ShowDialog(item, "Rename", item);
+            if (name.Length > 0)
+            {
+                dict = rom.sd.GetDict();
+
+                int code = rom.objectCodeByIndex[index];
+                dict["Entities"][index.ToString("X4")] = $"{name}={code.ToString("X4")}";
+                rom.sd.SaveRbs();
+                rom.ObjectParse();
+                YesRbs(rom, code);
+                listBox_obj_list.Items.Clear();
+                listBox_obj_list.Items.AddRange(rom.objectString.ToArray());
+                listBox_obj_list.SelectedIndex = index;
+            }
+
+        }
+
+        private void resetAllToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            var item = listBox_obj_list.SelectedItem.ToString();
+            if (item == "" || item.Contains(":"))
+            {
+                return;
+            }
+            Dictionary<string, string> newDict = new Dictionary<string, string>();
+            for (int i = 0; i < rom.objectListRawBackup.Count; i++)
+            {
+                newDict[i.ToString("X4")] = rom.objectListRawBackup[i];
+            }
+            dict["Entities"] = newDict;
+            rom.sd.SaveRbs();
+            rom.ObjectParse();
+            YesRbs(rom, pointer);
+            listBox_obj_list.Items.Clear();
+            listBox_obj_list.Items.AddRange(rom.objectString.ToArray());
+
+        }
+
+        private void exportNameListToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            SaveFileDialog s = new SaveFileDialog();
+            s.Filter = "Text(*.txt)|*.txt";
+            if (s.ShowDialog() == DialogResult.OK)
+            {
+                var stringArr = dict["Entities"].Values.ToArray();
+                File.WriteAllLines(s.FileName, stringArr);
+            }
+        }
     }
 }

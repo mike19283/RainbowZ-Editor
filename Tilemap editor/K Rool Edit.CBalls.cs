@@ -126,5 +126,10 @@ namespace Tilemap_editor
         {
             CBallGoto();
         }
+        private void button_mirror_Click(object sender, EventArgs e)
+        {
+
+        }
+
     }
 }

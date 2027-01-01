@@ -23,6 +23,7 @@ namespace Tilemap_editor
             InitializeComponent();
             Init();
             vScrollBar_hexedit.Value = 0;
+            HotkeySetter(this);
         }
         private void DisplayRange()
         {
@@ -75,7 +76,15 @@ namespace Tilemap_editor
         private void gotoToolStripMenuItem_Click(object sender, EventArgs e)
         {
             var ans = Prompt.ShowDialog("Enter offset (in hex)", "Goto");
-            int offset = Convert.ToInt32(ans, 16);
+
+            int offset;
+            try
+            {
+                offset = Convert.ToInt32(ans, 16);
+            }
+            catch {
+                return;
+            }
             offset &= (offset > 0x7fffff ? 0x3fffff : 0xffffff);
 
             int line = offset / bytesPerLine;
@@ -105,6 +114,26 @@ namespace Tilemap_editor
             if (str[start + dir] == ' ' && (e.KeyCode == Keys.Right || e.KeyCode == Keys.Left))
             {
                 textBox_bytes.SelectionStart = start + dir;
+            }
+        }
+
+        private void HexEditor_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            this.DialogResult = DialogResult.OK;
+        }
+        private void HotkeySetter (Control parent)
+        {
+            parent.KeyDown += new KeyEventHandler(GlobalOnKeyDown);
+            foreach (Control child in parent.Controls)
+            {
+                HotkeySetter(child);
+            }
+        }
+        private void GlobalOnKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Modifiers == Keys.Control && e.KeyCode == Keys.G)
+            {
+                gotoToolStripMenuItem_Click(0, new EventArgs());
             }
         }
     }

@@ -19,7 +19,7 @@ namespace Tilemap_editor
 
         public void WaterMouseDown(object sender, MouseEventArgs e)
         {
-            if (thisLevel == null || thisLevel.te.selectionMode != 5 || !radioButton_editterrain.Checked || !rom.IsWater(thisLevel.levelCode))
+            if (thisLevel == null || DKCLevel.te.selectionMode != 5 || !radioButton_editterrain.Checked || !rom.IsWater(thisLevel.levelCode))
             {
                 return;
             }
@@ -45,7 +45,7 @@ namespace Tilemap_editor
         }
         public void WaterMouseMove(object sender, MouseEventArgs e)
         {
-            if (thisLevel == null || thisLevel.te.selectionMode != 5 || !radioButton_editterrain.Checked || !rom.IsWater(thisLevel.levelCode))
+            if (thisLevel == null || DKCLevel.te.selectionMode != 5 || !radioButton_editterrain.Checked || !rom.IsWater(thisLevel.levelCode))
             {
                 return;
             }
@@ -80,7 +80,7 @@ namespace Tilemap_editor
 
         public void WaterMouseUp(object sender, MouseEventArgs e)
         {
-            if (thisLevel == null || thisLevel.te.selectionMode != 5 || !radioButton_editterrain.Checked || !rom.IsWater(thisLevel.levelCode))
+            if (thisLevel == null || DKCLevel.te.selectionMode != 5 || !radioButton_editterrain.Checked || !rom.IsWater(thisLevel.levelCode))
             {
                 return;
             }

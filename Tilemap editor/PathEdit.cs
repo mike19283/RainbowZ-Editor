@@ -259,5 +259,25 @@ namespace Tilemap_editor
             listBox_entities.SelectedIndex = 0;
 
         }
+
+        private void mirrorToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            int l = thisLevel.lvlXBoundStart & 0xffff,
+                r = thisLevel.lvlXBoundEnd & 0xffff;
+            for (int i = 0; i < thisLevel.platformPaths.Count; i++)
+            {
+                var pathSet = thisLevel.platformPaths[i];
+                List<PlatformPath> platformPaths = new List<PlatformPath>();
+                foreach (var path in pathSet)
+                {
+                    int distFromLeft = path.x - l;
+                    path.x = r - distFromLeft;
+                    platformPaths.Insert(0, path);
+
+                }
+                thisLevel.platformPaths[i] = platformPaths;
+            }
+            form.Level_select_Click(0, new EventArgs());
+        }
     }
 }

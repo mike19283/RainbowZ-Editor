@@ -18,6 +18,7 @@ namespace Tilemap_editor
         DKCLevel thisLevel;
         public Music_Picker(ROM rom, int levelCode, DKCLevel thisLevel)
         {
+            levelCode = Global.levelCode;
             InitializeComponent();
             this.rom = rom;
             this.levelCode = levelCode;
@@ -69,7 +70,9 @@ namespace Tilemap_editor
 
                 default:
                     break;
-            } 
+            }
+            radioButton_sanity.Checked = CheckSanity();
+
         }
 
         private void listBox_musicTracks_SelectedIndexChanged(object sender, EventArgs e)
@@ -79,10 +82,21 @@ namespace Tilemap_editor
 
         private void numericUpDown_levelCode_ValueChanged(object sender, EventArgs e)
         {
-            
 
-            int val = rom.Read16(rom.MUSICTRACK + (int)numericUpDown_levelCode.Value * 2);
+
+            int lvl = (int)numericUpDown_levelCode.Value;
+            int val = rom.Read16(rom.MUSICTRACK + lvl * 2);
             numericUpDown_musicPointer.Value = val;
+
+            string lvlName = "";
+            foreach (var kvp in thisLevel.relatedLevels)
+            {
+                if (kvp.code == lvl)
+                {
+                    lvlName = kvp.str;
+                }
+            }
+            button_applySanity.Enabled = lvlName.Contains("start");
 
             // Search and highlight
             for (int i = 0; i < listBox_musicTracks.Items.Count; i++)
@@ -94,6 +108,9 @@ namespace Tilemap_editor
                     break;
                 }
             }
+            //radioButton_sanity.Checked = CheckSanity();
+            radioButton_sanity.Checked = Global.CheckSanity(lvl, rom.MUSICTRACK, 2, thisLevel.relatedLevels, rom);
+
 
         }
 
@@ -135,11 +152,6 @@ namespace Tilemap_editor
                 }
             }
             return true;
-        }
-
-        private void radioButton_sanity_Click(object sender, EventArgs e)
-        {
-
         }
     }
 }
