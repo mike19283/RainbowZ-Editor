@@ -32,7 +32,9 @@
             this.button1 = new System.Windows.Forms.Button();
             this.numericUpDown1 = new System.Windows.Forms.NumericUpDown();
             this.label1 = new System.Windows.Forms.Label();
+            this.numericUpDown_starting = new System.Windows.Forms.NumericUpDown();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown1)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_starting)).BeginInit();
             this.SuspendLayout();
             // 
             // listBox1
@@ -56,7 +58,7 @@
             // 
             // button1
             // 
-            this.button1.Location = new System.Drawing.Point(171, 107);
+            this.button1.Location = new System.Drawing.Point(171, 152);
             this.button1.Name = "button1";
             this.button1.Size = new System.Drawing.Size(75, 23);
             this.button1.TabIndex = 1;
@@ -68,7 +70,7 @@
             // 
             this.numericUpDown1.Font = new System.Drawing.Font("Microsoft Sans Serif", 14F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.numericUpDown1.Hexadecimal = true;
-            this.numericUpDown1.Location = new System.Drawing.Point(171, 69);
+            this.numericUpDown1.Location = new System.Drawing.Point(171, 114);
             this.numericUpDown1.Maximum = new decimal(new int[] {
             255,
             0,
@@ -88,11 +90,27 @@
             this.label1.TabIndex = 3;
             this.label1.Text = "Starting World";
             // 
+            // numericUpDown_starting
+            // 
+            this.numericUpDown_starting.Font = new System.Drawing.Font("Microsoft Sans Serif", 14F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.numericUpDown_starting.Hexadecimal = true;
+            this.numericUpDown_starting.Location = new System.Drawing.Point(171, 58);
+            this.numericUpDown_starting.Maximum = new decimal(new int[] {
+            255,
+            0,
+            0,
+            0});
+            this.numericUpDown_starting.Name = "numericUpDown_starting";
+            this.numericUpDown_starting.ReadOnly = true;
+            this.numericUpDown_starting.Size = new System.Drawing.Size(75, 29);
+            this.numericUpDown_starting.TabIndex = 4;
+            // 
             // StartingWorld
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(315, 179);
+            this.Controls.Add(this.numericUpDown_starting);
             this.Controls.Add(this.label1);
             this.Controls.Add(this.numericUpDown1);
             this.Controls.Add(this.button1);
@@ -100,6 +118,7 @@
             this.Name = "StartingWorld";
             this.Text = "StartingWorld";
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown1)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_starting)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -111,5 +130,6 @@
         private System.Windows.Forms.Button button1;
         private System.Windows.Forms.NumericUpDown numericUpDown1;
         private System.Windows.Forms.Label label1;
+        private System.Windows.Forms.NumericUpDown numericUpDown_starting;
     }
 }

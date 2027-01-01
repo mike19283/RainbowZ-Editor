@@ -70,9 +70,9 @@ namespace Tilemap_editor
                 else
                 {
                     // Line of format "id=value"
-                    string[] split = line.Split('=');
-                    string id = split[0].Trim(),
-                           value = split[1].Trim();
+                    int index = line.IndexOf('=');
+                    string id = line.Substring(0,index),
+                           value = line.Substring(index + 1);
                     @return[category][id] = value;
                 }
 
@@ -235,6 +235,10 @@ namespace Tilemap_editor
         //    int w = 
         //    DirectBitmap directBitmap = 
         //}
-
+        public bool CheckCategory (string cat)
+        {
+            return data.ContainsKey(cat);
+        }
+        public Dictionary<string, Dictionary<string, string>> GetDict() => data;
     }
 }

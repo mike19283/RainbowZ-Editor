@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -17,13 +18,13 @@ namespace Tilemap_editor
         Dictionary<int, List<TextBlock>> textBlocks = new Dictionary<int, List<TextBlock>>();
         Dictionary<int, string> textArrayNames = new Dictionary<int, string>()
         {
-            [0xc4] = "Cranky A",
-            [0x30] = "Cranky B",
-            [0x184] = "Cranky C",
-            [0x244] = "Cranky D",
-            [0x2c4] = "Cranky E",
-            [0x144] = "Cranky F",
-            [0x354] = "Candy Opening",
+            [0xc4] = "Cranky Opening A",
+            [0x30] = "Cranky Grandpa Rants",
+            [0x184] = "Cranky Level Tips",
+            [0x244] = "Cranky Animal/Game Mechanics tips",
+            [0x2c4] = "Cranky Farewell",
+            [0x144] = "Cranky Opening B",
+            [0x354] = "Candy Opening ",
             [0x344] = "Candy Random",
             [0x36c] = "Funky Opening",
             [0x374] = "Funky Random",
@@ -40,7 +41,7 @@ namespace Tilemap_editor
             [0x2c4] = 0x40,
             [0x144] = 0x20,
             [0x354] = 0x4,
-            [0x344] = 0xc,
+            [0x344] = 0x10,
             [0x36c] = 0x8,
             [0x374] = 0x10,
             [0x384] = 0x4,
@@ -95,6 +96,10 @@ namespace Tilemap_editor
         {
             var tb = (TextBlock)listBox_textPointers.SelectedItem;
             richTextBox_preview.Text = tb.str;
+
+            string str = richTextBox_preview.Text;
+            var arr = rom.GetByteArrayFromTextBlock(str);
+
         }
         private void KFTextInit()
         {
@@ -172,24 +177,53 @@ namespace Tilemap_editor
 
         private void button_kfTextApply_Click(object sender, EventArgs e)
         {
+            int tableIndex = listBox_tablePointers.SelectedIndex;
+            int textIndex = listBox_textPointers.SelectedIndex;
+
             string str = richTextBox_preview.Text;
             var arr = rom.GetByteArrayFromTextBlock(str);
             TextBlock tb = (TextBlock)listBox_textPointers.SelectedItem;
-            if (str.Length > tb.size)
+            if (arr == null)
             {
-                if (MessageBox.Show("Size longer than previous. Continue?", "WARNING", MessageBoxButtons.YesNo) == DialogResult.No)
-                    return;
+                MessageBox.Show("A line is too long");
+                return;
+            }
+            if (tb.ogSize != 0 && arr.Length > tb.ogSize)
+            {
+                //if (MessageBox.Show("Size longer than original. Continue?", "WARNING", MessageBoxButtons.YesNo) == DialogResult.No)
+                //    return;
             }
             rom.WriteArrToROM(arr, tb.address);
             tb.str = str;
-            MessageBox.Show("Done");
-            KFTextInit();
 
+
+
+            if (checkBox_refreshAlways.Checked)
+                KFTextInit();
+            listBox_tablePointers.SelectedIndex = tableIndex;
+            listBox_textPointers.SelectedIndex = textIndex;
+
+            //MessageBox.Show("Done");
+        }
+
+        private void WriteAllTextPointers()
+        {
+            // Write all text pointers to array
+            string tablePointerString = listBox_tablePointers.SelectedItem.ToString();
+            int index = listBox_tablePointers.SelectedIndex;
+            var keys = textArrayNames.Keys.ToArray();
+            int indexInt = keys[index];
+            int pointer = GetKeyFromValue(textArrayNames, tablePointerString);
+
+            TextBlock[] tbArr = new TextBlock[textArrayPointerAndSizes[pointer] / 2];
+            listBox_textPointers.Items.CopyTo(tbArr, 0);
+            var arrOfInts = tbArr.Select(el => el.pointer).ToArray();
+            rom.WriteArrOfIntsToROM(arrOfInts, 0xfc0000 + pointer);
         }
 
         private void button_export_kfText_Click(object sender, EventArgs e)
         {
-            var arr = rom.ReadSubArray(0xbc0000, 0x7fff, rom.rom.ToArray());
+            var arr = rom.ReadSubArray(0xbc0000, 0x5837, rom.rom.ToArray());
             Global.SaveArray(arr, "Kong Family Text");
             
         }
@@ -221,6 +255,141 @@ namespace Tilemap_editor
             button_testThis.Text = tb.pointer.ToString("X4");
 
         }
+
+        private void button_replaceAll_Click(object sender, EventArgs e)
+        {
+            string toReplace = textBox_toReplace.Text;
+            string toReplaceWith = textBox_toReplaceWith.Text;
+            if (toReplace.Length != toReplaceWith.Length)
+            {
+                MessageBox.Show("Sizes don't match up.");
+                return;
+            }
+            int start = 0xbc03c8;
+            int end = 0xbc35c8;
+            byte[] toReplaceBytes = Encoding.ASCII.GetBytes(toReplace);
+            byte[] toReplaceWithBytes = Encoding.ASCII.GetBytes(toReplaceWith);
+            byte[] toReplaceBytesEnd = Encoding.ASCII.GetBytes(toReplace);
+            byte[] toReplaceWithBytesEnd = Encoding.ASCII.GetBytes(toReplaceWith);
+            toReplaceBytesEnd[toReplaceBytesEnd.Length - 1] |= 0x80;
+            toReplaceWithBytesEnd[toReplaceWithBytesEnd.Length - 1] |= 0x80;
+            byte[] arr = rom.ReadSubArray(start, end - start, rom.rom.ToArray());
+            int length = toReplace.Length;
+            for (int i = 0; i < arr.Length; i++)
+            {
+                byte[] temp = arr.Skip(i).Take(length).ToArray();
+                if (toReplaceBytes.SequenceEqual(temp))
+                {
+                    rom.WriteArrToROM(toReplaceWithBytes, start + i);
+                }
+                if (toReplaceBytesEnd.SequenceEqual(temp))
+                {
+                    rom.WriteArrToROM(toReplaceWithBytesEnd, start + i);
+                }
+
+
+            }
+            MessageBox.Show("Done.");
+            tabControl_text.SelectedIndex = 0;
+            tabControl_text_SelectedIndexChanged(0, new EventArgs());
+        }
+
+        private void listBox_textPointers_MouseDown(object sender, MouseEventArgs e)
+        {
+            if (e.Button == MouseButtons.Right)
+            {
+                ChangeTextPointer();
+            }
+        }
+
+        private void ChangeTextPointer()
+        {
+            int tableIndex = listBox_tablePointers.SelectedIndex;
+            int textIndex = listBox_textPointers.SelectedIndex;
+            TextBlock curr = (TextBlock)listBox_textPointers.SelectedItem;
+            int pointer = curr.pointer;
+            //int newPtr = Prompt.NumberInput("Enter in a new pointer", pointer, true);
+            int newPtr = Prompt.NumberInput("Enter in a new pointer", 0, true);
+            if (newPtr != -1)
+            {
+                int newAddress = 0xfc0000 + newPtr;
+                curr.pointer = newPtr;
+                curr.address = newAddress;
+
+                int index = listBox_tablePointers.SelectedIndex;
+                var keys = textArrayNames.Keys.ToArray();
+                int indexInt = keys[index];
+
+                listBox_textPointers.Items.Clear();
+                var arrtextBlocks = textBlocks[indexInt];
+                listBox_textPointers.Items.AddRange(arrtextBlocks.ToArray());
+                WriteAllTextPointers();
+                string str = richTextBox_preview.Text;
+
+                KFTextInit();
+                listBox_tablePointers.SelectedIndex = tableIndex;
+                listBox_textPointers.SelectedIndex = textIndex;
+                richTextBox_preview.Text = str;
+            }
+        }
+
+        private TKey GetKeyFromValue<TKey, TValue>(Dictionary<TKey, TValue> dictionary, TValue value)
+        {
+            // Use LINQ to find the first key associated with the specified value
+            var foundKey = dictionary.FirstOrDefault(x => x.Value.Equals(value)).Key;
+
+            return foundKey;
+        }
+
+        private void button_kfRefresh_Click(object sender, EventArgs e)
+        {
+            KFTextInit();
+        }
+
+        private void button_kfResetOG_Click(object sender, EventArgs e)
+        {
+            var og = File.ReadAllBytes("bins/bank fc.bin");
+            rom.WriteArrToROM(og, 0xfc0000);
+            KFTextInit();
+        }
+
+        private void listBox_textPointers_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Enter)
+            {
+                ChangeTextPointer();
+            }
+
+        }
+
+        private void button_mirrorAllKF_Click(object sender, EventArgs e)
+        {
+            Cursor.Current = Cursors.WaitCursor;
+            List<int> seen = new List<int>();
+
+            // Bank fc
+            var pointers = textArrayPointerAndSizes.Keys.ToArray();
+            var sizes = textArrayPointerAndSizes.Values.ToArray();
+
+            for (int i = 0; i < pointers.Length; i++)
+            {
+                for (int j = 0; j < sizes[i]; j += 2)
+                {
+                    int addr = 0xfc0000 + pointers[i] + j;
+                    int address = rom.Read16(addr) + 0xfc0000;
+                    if (!seen.Contains(address))
+                    {
+                        seen.Add(address);
+                        while (rom.Read8(address) != 0)
+                        {
+                            rom.ReverseTextUntilNewline(ref address);
+                        }
+                    }
+                }
+            }
+            Cursor.Current = Cursors.Default;
+        }
+
     }
 
     #endregion
@@ -230,21 +399,30 @@ namespace Tilemap_editor
         public string str;
         public int address;
         public int size;
+        public int ogSize;
 
         public TextBlock (ROM rom, int pointer, int textBank, byte[] d)
-        {
-            this.pointer = pointer;
+        {            this.pointer = pointer;
             address = (textBank << 16) | pointer;
             var arr = rom.ReadSubArray(address, 0x100, d);
 
             str = rom.GetTextBlock(arr);
-            size = str.Length;
+            var arrStr = rom.GetByteArrayFromTextBlockOG(str);
+            size = arrStr.Length;
 
+            try
+            {
+                var og = File.ReadAllBytes("bins/bank fc.bin");
+                int s = 0;
+                for (; og[pointer + s] != 0; s++) { }
+                ogSize = s + 1;
+            }
+            catch { }
 
         }
         public override string ToString()
         {
-            return pointer.ToString("X");
+            return $"{pointer.ToString("X")} - {(pointer + size - 1).ToString("X")}";
         }
     }
 }

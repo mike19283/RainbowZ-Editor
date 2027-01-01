@@ -16,14 +16,14 @@ namespace Tilemap_editor
             "Reptile Rumble",
             "Coral Capers",
             "Barrel Cannon Canyon",
-            "Gnawty 1",
+            "Very Gnawty\'s Lair",
             "W2",
             "Winky\'s Walkway",
             "Mine Cart Carnage",
             "Bouncy Bonanza",
             "Stop & Go Station",
             "Millstone Mayhem",
-            "Necky 1",
+            "Necky\'s Nuts",
             "W3",
             "Vulture Culture",
             "Tree Top Town",
@@ -31,7 +31,7 @@ namespace Tilemap_editor
             "Temple Tempest",
             "Orang-utan Gang",
             "Clam City",
-            "Queen Bee",
+            "Bumble B Rumble",
             "W4",
             "Snow Barrel Blast",
             "Slipslide Ride",
@@ -39,7 +39,7 @@ namespace Tilemap_editor
             "Croctopus Chase",
             "Torchlight Trouble",
             "Rope Bridge Rumble",
-            "Gnawty 2",
+            "Really Gnawty Rampage",
             "W5",
             "Oil Drum Alley",
             "Trick Track Trek",
@@ -54,7 +54,7 @@ namespace Tilemap_editor
             "Misty Mine",
             "Loopy Lights",
             "Platform Perils",
-            "Necky 2",
+            "Necky\'s Revenge",
             "Gangplank Galleon"
 
         };
@@ -145,6 +145,45 @@ namespace Tilemap_editor
             var arr = rom.ReadSubArray(0xb8a07a, size, rom.rom.ToArray());
             Global.SaveArray(arr, "Save stage names");
         }
+        private void button_mirrorStages_Click(object sender, EventArgs e)
+        {
+            //b8a1e2 100 bytes
+            for (int i = 0; i < 100; i += 2)
+            {
+                int addr = 0xb8a1e2 + i;
+                int address = rom.Read16(addr) + 0xb80000;
+                rom.ReverseTextUntilNewline(ref address);
+            }
 
+            WriteCustomASM();
+
+
+
+            // Always show !
+            rom.Write16(0xb89fa9, 0xeaea);
+            button_mirrorStages.Enabled = false;
+
+        }
+
+        private void WriteCustomASM()
+        {
+            // Jump away to store size
+            rom.Write24(0xb89f3b, 0xA17E20);
+
+            //38A17E
+            List<byte> arr = new List<byte>();
+            arr.AddRange(new byte[] { 0x69, 0xfd, 0x0f }); // adc #0ffd
+            arr.AddRange(new byte[] { 0xe9, 0x08, 0x00 }); // sbc #0008
+            arr.AddRange(new byte[] { 0x8d, 0x00, 0x01 }); // sta abs 
+            arr.Add(0x60); // rts
+            rom.WriteArrToROM(arr.ToArray(), 0xb8a17e);
+
+            // On ! write
+            rom.WriteArrToROM(new byte[] { 0xad, 0x00, 0x01 }, 0xb89fb0);
+            // Sbc instead of adc
+            rom.Write8(0xb89fb3, 0xe9);
+
+
+        }
     }
 }

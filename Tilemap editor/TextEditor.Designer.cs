@@ -30,6 +30,18 @@
         {
             this.tabControl_text = new System.Windows.Forms.TabControl();
             this.tabPage_kf = new System.Windows.Forms.TabPage();
+            this.button_mirrorAllKF = new System.Windows.Forms.Button();
+            this.label8 = new System.Windows.Forms.Label();
+            this.checkBox_refreshAlways = new System.Windows.Forms.CheckBox();
+            this.button_kfResetOG = new System.Windows.Forms.Button();
+            this.button_kfRefresh = new System.Windows.Forms.Button();
+            this.label7 = new System.Windows.Forms.Label();
+            this.label6 = new System.Windows.Forms.Label();
+            this.textBox_toReplaceWith = new System.Windows.Forms.TextBox();
+            this.label5 = new System.Windows.Forms.Label();
+            this.textBox_toReplace = new System.Windows.Forms.TextBox();
+            this.button_replaceAll = new System.Windows.Forms.Button();
+            this.label4 = new System.Windows.Forms.Label();
             this.button_resetTest = new System.Windows.Forms.Button();
             this.button_testThis = new System.Windows.Forms.Button();
             this.button_import_kfText = new System.Windows.Forms.Button();
@@ -39,6 +51,7 @@
             this.listBox_textPointers = new System.Windows.Forms.ListBox();
             this.listBox_tablePointers = new System.Windows.Forms.ListBox();
             this.tabPage_stage = new System.Windows.Forms.TabPage();
+            this.button_mirrorStages = new System.Windows.Forms.Button();
             this.button_exportall = new System.Windows.Forms.Button();
             this.button_importall = new System.Windows.Forms.Button();
             this.button_master = new System.Windows.Forms.Button();
@@ -49,6 +62,9 @@
             this.label1 = new System.Windows.Forms.Label();
             this.listBox_stageBase = new System.Windows.Forms.ListBox();
             this.tabPage_credits = new System.Windows.Forms.TabPage();
+            this.button_mirrorcast = new System.Windows.Forms.Button();
+            this.button_mirrortextcredits = new System.Windows.Forms.Button();
+            this.label9 = new System.Windows.Forms.Label();
             this.button_import_credits = new System.Windows.Forms.Button();
             this.button_export_credits = new System.Windows.Forms.Button();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
@@ -57,7 +73,6 @@
             this.button_creditsApply = new System.Windows.Forms.Button();
             this.label3 = new System.Windows.Forms.Label();
             this.richTextBox_credits = new System.Windows.Forms.RichTextBox();
-            this.label4 = new System.Windows.Forms.Label();
             this.tabControl_text.SuspendLayout();
             this.tabPage_kf.SuspendLayout();
             this.tabPage_stage.SuspendLayout();
@@ -74,12 +89,23 @@
             this.tabControl_text.Location = new System.Drawing.Point(0, 0);
             this.tabControl_text.Name = "tabControl_text";
             this.tabControl_text.SelectedIndex = 0;
-            this.tabControl_text.Size = new System.Drawing.Size(800, 450);
+            this.tabControl_text.Size = new System.Drawing.Size(1071, 450);
             this.tabControl_text.TabIndex = 0;
             this.tabControl_text.SelectedIndexChanged += new System.EventHandler(this.tabControl_text_SelectedIndexChanged);
             // 
             // tabPage_kf
             // 
+            this.tabPage_kf.Controls.Add(this.button_mirrorAllKF);
+            this.tabPage_kf.Controls.Add(this.label8);
+            this.tabPage_kf.Controls.Add(this.checkBox_refreshAlways);
+            this.tabPage_kf.Controls.Add(this.button_kfResetOG);
+            this.tabPage_kf.Controls.Add(this.button_kfRefresh);
+            this.tabPage_kf.Controls.Add(this.label7);
+            this.tabPage_kf.Controls.Add(this.label6);
+            this.tabPage_kf.Controls.Add(this.textBox_toReplaceWith);
+            this.tabPage_kf.Controls.Add(this.label5);
+            this.tabPage_kf.Controls.Add(this.textBox_toReplace);
+            this.tabPage_kf.Controls.Add(this.button_replaceAll);
             this.tabPage_kf.Controls.Add(this.label4);
             this.tabPage_kf.Controls.Add(this.button_resetTest);
             this.tabPage_kf.Controls.Add(this.button_testThis);
@@ -92,10 +118,122 @@
             this.tabPage_kf.Location = new System.Drawing.Point(4, 22);
             this.tabPage_kf.Name = "tabPage_kf";
             this.tabPage_kf.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage_kf.Size = new System.Drawing.Size(792, 424);
+            this.tabPage_kf.Size = new System.Drawing.Size(1063, 424);
             this.tabPage_kf.TabIndex = 0;
             this.tabPage_kf.Text = "Kong Family";
             this.tabPage_kf.UseVisualStyleBackColor = true;
+            // 
+            // button_mirrorAllKF
+            // 
+            this.button_mirrorAllKF.Location = new System.Drawing.Point(703, 398);
+            this.button_mirrorAllKF.Name = "button_mirrorAllKF";
+            this.button_mirrorAllKF.Size = new System.Drawing.Size(75, 23);
+            this.button_mirrorAllKF.TabIndex = 22;
+            this.button_mirrorAllKF.Text = "Mirror all";
+            this.button_mirrorAllKF.UseVisualStyleBackColor = true;
+            this.button_mirrorAllKF.Click += new System.EventHandler(this.button_mirrorAllKF_Click);
+            // 
+            // label8
+            // 
+            this.label8.AutoSize = true;
+            this.label8.Location = new System.Drawing.Point(715, 4);
+            this.label8.Name = "label8";
+            this.label8.Size = new System.Drawing.Size(9, 13);
+            this.label8.TabIndex = 21;
+            this.label8.Text = "|";
+            // 
+            // checkBox_refreshAlways
+            // 
+            this.checkBox_refreshAlways.AutoSize = true;
+            this.checkBox_refreshAlways.Checked = true;
+            this.checkBox_refreshAlways.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.checkBox_refreshAlways.Location = new System.Drawing.Point(560, 392);
+            this.checkBox_refreshAlways.Name = "checkBox_refreshAlways";
+            this.checkBox_refreshAlways.Size = new System.Drawing.Size(99, 17);
+            this.checkBox_refreshAlways.TabIndex = 20;
+            this.checkBox_refreshAlways.Text = "Refresh Always";
+            this.checkBox_refreshAlways.UseVisualStyleBackColor = true;
+            // 
+            // button_kfResetOG
+            // 
+            this.button_kfResetOG.Location = new System.Drawing.Point(560, 336);
+            this.button_kfResetOG.Name = "button_kfResetOG";
+            this.button_kfResetOG.Size = new System.Drawing.Size(75, 23);
+            this.button_kfResetOG.TabIndex = 19;
+            this.button_kfResetOG.Text = "Reset OG";
+            this.button_kfResetOG.UseVisualStyleBackColor = true;
+            this.button_kfResetOG.Click += new System.EventHandler(this.button_kfResetOG_Click);
+            // 
+            // button_kfRefresh
+            // 
+            this.button_kfRefresh.Location = new System.Drawing.Point(409, 386);
+            this.button_kfRefresh.Name = "button_kfRefresh";
+            this.button_kfRefresh.Size = new System.Drawing.Size(75, 23);
+            this.button_kfRefresh.TabIndex = 18;
+            this.button_kfRefresh.Text = "Refresh";
+            this.button_kfRefresh.UseVisualStyleBackColor = true;
+            this.button_kfRefresh.Click += new System.EventHandler(this.button_kfRefresh_Click);
+            // 
+            // label7
+            // 
+            this.label7.AutoSize = true;
+            this.label7.Location = new System.Drawing.Point(675, 320);
+            this.label7.Name = "label7";
+            this.label7.Size = new System.Drawing.Size(109, 39);
+            this.label7.TabIndex = 15;
+            this.label7.Text = "Replace with must be\r\nthe same length as\r\ntext to replace!";
+            // 
+            // label6
+            // 
+            this.label6.AutoSize = true;
+            this.label6.Location = new System.Drawing.Point(675, 274);
+            this.label6.Name = "label6";
+            this.label6.Size = new System.Drawing.Size(72, 13);
+            this.label6.TabIndex = 14;
+            this.label6.Text = "Replace with:";
+            // 
+            // textBox_toReplaceWith
+            // 
+            this.textBox_toReplaceWith.Location = new System.Drawing.Point(678, 290);
+            this.textBox_toReplaceWith.Name = "textBox_toReplaceWith";
+            this.textBox_toReplaceWith.Size = new System.Drawing.Size(100, 20);
+            this.textBox_toReplaceWith.TabIndex = 13;
+            // 
+            // label5
+            // 
+            this.label5.AutoSize = true;
+            this.label5.Location = new System.Drawing.Point(675, 222);
+            this.label5.Name = "label5";
+            this.label5.Size = new System.Drawing.Size(81, 13);
+            this.label5.TabIndex = 12;
+            this.label5.Text = "Text to replace:";
+            // 
+            // textBox_toReplace
+            // 
+            this.textBox_toReplace.Location = new System.Drawing.Point(678, 242);
+            this.textBox_toReplace.Name = "textBox_toReplace";
+            this.textBox_toReplace.Size = new System.Drawing.Size(100, 20);
+            this.textBox_toReplace.TabIndex = 11;
+            // 
+            // button_replaceAll
+            // 
+            this.button_replaceAll.Location = new System.Drawing.Point(703, 362);
+            this.button_replaceAll.Name = "button_replaceAll";
+            this.button_replaceAll.Size = new System.Drawing.Size(75, 23);
+            this.button_replaceAll.TabIndex = 10;
+            this.button_replaceAll.Text = "Replace All";
+            this.button_replaceAll.UseVisualStyleBackColor = true;
+            this.button_replaceAll.Click += new System.EventHandler(this.button_replaceAll_Click);
+            // 
+            // label4
+            // 
+            this.label4.AutoSize = true;
+            this.label4.Location = new System.Drawing.Point(409, 216);
+            this.label4.Name = "label4";
+            this.label4.Size = new System.Drawing.Size(94, 65);
+            this.label4.TabIndex = 9;
+            this.label4.Text = "Clicking test sets\r\nCranky in-game\r\nto always display\r\nthat text for testing\r\npur" +
+    "poses";
             // 
             // button_resetTest
             // 
@@ -120,7 +258,7 @@
             // 
             // button_import_kfText
             // 
-            this.button_import_kfText.Location = new System.Drawing.Point(560, 288);
+            this.button_import_kfText.Location = new System.Drawing.Point(560, 264);
             this.button_import_kfText.Name = "button_import_kfText";
             this.button_import_kfText.Size = new System.Drawing.Size(75, 23);
             this.button_import_kfText.TabIndex = 6;
@@ -130,7 +268,7 @@
             // 
             // button_export_kfText
             // 
-            this.button_export_kfText.Location = new System.Drawing.Point(560, 336);
+            this.button_export_kfText.Location = new System.Drawing.Point(560, 293);
             this.button_export_kfText.Name = "button_export_kfText";
             this.button_export_kfText.Size = new System.Drawing.Size(75, 23);
             this.button_export_kfText.TabIndex = 5;
@@ -153,9 +291,9 @@
             this.richTextBox_preview.Font = new System.Drawing.Font("Courier New", 14F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.richTextBox_preview.Location = new System.Drawing.Point(398, 21);
             this.richTextBox_preview.Name = "richTextBox_preview";
-            this.richTextBox_preview.Size = new System.Drawing.Size(386, 184);
+            this.richTextBox_preview.Size = new System.Drawing.Size(642, 184);
             this.richTextBox_preview.TabIndex = 3;
-            this.richTextBox_preview.Text = "";
+            this.richTextBox_preview.Text = "Twenty three is number one...";
             // 
             // listBox_textPointers
             // 
@@ -167,12 +305,14 @@
             this.listBox_textPointers.Size = new System.Drawing.Size(181, 388);
             this.listBox_textPointers.TabIndex = 1;
             this.listBox_textPointers.SelectedIndexChanged += new System.EventHandler(this.listBox_textPointers_SelectedIndexChanged);
+            this.listBox_textPointers.KeyDown += new System.Windows.Forms.KeyEventHandler(this.listBox_textPointers_KeyDown);
+            this.listBox_textPointers.MouseDown += new System.Windows.Forms.MouseEventHandler(this.listBox_textPointers_MouseDown);
             // 
             // listBox_tablePointers
             // 
-            this.listBox_tablePointers.Font = new System.Drawing.Font("Microsoft Sans Serif", 14F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.listBox_tablePointers.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.listBox_tablePointers.FormattingEnabled = true;
-            this.listBox_tablePointers.ItemHeight = 24;
+            this.listBox_tablePointers.ItemHeight = 16;
             this.listBox_tablePointers.Location = new System.Drawing.Point(8, 21);
             this.listBox_tablePointers.Name = "listBox_tablePointers";
             this.listBox_tablePointers.Size = new System.Drawing.Size(181, 388);
@@ -181,6 +321,7 @@
             // 
             // tabPage_stage
             // 
+            this.tabPage_stage.Controls.Add(this.button_mirrorStages);
             this.tabPage_stage.Controls.Add(this.button_exportall);
             this.tabPage_stage.Controls.Add(this.button_importall);
             this.tabPage_stage.Controls.Add(this.button_master);
@@ -196,6 +337,16 @@
             this.tabPage_stage.TabIndex = 1;
             this.tabPage_stage.Text = "Stage Name";
             this.tabPage_stage.UseVisualStyleBackColor = true;
+            // 
+            // button_mirrorStages
+            // 
+            this.button_mirrorStages.Location = new System.Drawing.Point(359, 133);
+            this.button_mirrorStages.Name = "button_mirrorStages";
+            this.button_mirrorStages.Size = new System.Drawing.Size(75, 38);
+            this.button_mirrorStages.TabIndex = 9;
+            this.button_mirrorStages.Text = "Mirror Stages";
+            this.button_mirrorStages.UseVisualStyleBackColor = true;
+            this.button_mirrorStages.Click += new System.EventHandler(this.button_mirrorStages_Click);
             // 
             // button_exportall
             // 
@@ -289,14 +440,14 @@
             "Reptile Rumble",
             "Coral Capers",
             "Barrel Cannon Canyon",
-            "Gnawty 1",
+            "Very Gnawty\'s Lair",
             "",
             "Winky\'s Walkway",
             "Mine Cart Carnage",
             "Bouncy Bonanza",
             "Stop & Go Station",
             "Millstone Mayhem",
-            "Necky 1",
+            "Necky\'s Nuts",
             "",
             "Vulture Culture",
             "Tree Top Town",
@@ -304,7 +455,7 @@
             "Temple Tempest",
             "Orang-utan Gang",
             "Clam City",
-            "Queen Bee",
+            "Bumble B Rumble",
             "",
             "Snow Barrel Blast",
             "Slipslide Ride",
@@ -312,7 +463,7 @@
             "Croctopus Chase",
             "Torchlight Trouble",
             "Rope Bridge Rumble",
-            "Gnawty 2",
+            "Really Gnawty Rampage",
             "",
             "Oil Drum Alley",
             "Trick Track Trek",
@@ -327,7 +478,7 @@
             "Misty Mine",
             "Loopy Lights",
             "Platform Perils",
-            "Necky 2",
+            "Necky\'s Revenge",
             "",
             "Gangplank Galleon"});
             this.listBox_stageBase.Location = new System.Drawing.Point(0, 55);
@@ -338,6 +489,9 @@
             // 
             // tabPage_credits
             // 
+            this.tabPage_credits.Controls.Add(this.button_mirrorcast);
+            this.tabPage_credits.Controls.Add(this.button_mirrortextcredits);
+            this.tabPage_credits.Controls.Add(this.label9);
             this.tabPage_credits.Controls.Add(this.button_import_credits);
             this.tabPage_credits.Controls.Add(this.button_export_credits);
             this.tabPage_credits.Controls.Add(this.groupBox1);
@@ -351,9 +505,38 @@
             this.tabPage_credits.Text = "Credits";
             this.tabPage_credits.UseVisualStyleBackColor = true;
             // 
+            // button_mirrorcast
+            // 
+            this.button_mirrorcast.Location = new System.Drawing.Point(537, 258);
+            this.button_mirrorcast.Name = "button_mirrorcast";
+            this.button_mirrorcast.Size = new System.Drawing.Size(75, 23);
+            this.button_mirrorcast.TabIndex = 8;
+            this.button_mirrorcast.Text = "Mirror cast of characters";
+            this.button_mirrorcast.UseVisualStyleBackColor = true;
+            this.button_mirrorcast.Click += new System.EventHandler(this.button_mirrorcast_Click);
+            // 
+            // button_mirrortextcredits
+            // 
+            this.button_mirrortextcredits.Location = new System.Drawing.Point(537, 210);
+            this.button_mirrortextcredits.Name = "button_mirrortextcredits";
+            this.button_mirrortextcredits.Size = new System.Drawing.Size(75, 23);
+            this.button_mirrortextcredits.TabIndex = 7;
+            this.button_mirrortextcredits.Text = "Mirror text";
+            this.button_mirrortextcredits.UseVisualStyleBackColor = true;
+            this.button_mirrortextcredits.Click += new System.EventHandler(this.button_mirrortextcredits_Click);
+            // 
+            // label9
+            // 
+            this.label9.AutoSize = true;
+            this.label9.Location = new System.Drawing.Point(244, 18);
+            this.label9.Name = "label9";
+            this.label9.Size = new System.Drawing.Size(9, 13);
+            this.label9.TabIndex = 6;
+            this.label9.Text = "|";
+            // 
             // button_import_credits
             // 
-            this.button_import_credits.Location = new System.Drawing.Point(537, 253);
+            this.button_import_credits.Location = new System.Drawing.Point(537, 338);
             this.button_import_credits.Name = "button_import_credits";
             this.button_import_credits.Size = new System.Drawing.Size(75, 23);
             this.button_import_credits.TabIndex = 5;
@@ -364,7 +547,7 @@
             // 
             // button_export_credits
             // 
-            this.button_export_credits.Location = new System.Drawing.Point(537, 309);
+            this.button_export_credits.Location = new System.Drawing.Point(537, 367);
             this.button_export_credits.Name = "button_export_credits";
             this.button_export_credits.Size = new System.Drawing.Size(75, 23);
             this.button_export_credits.TabIndex = 4;
@@ -435,23 +618,13 @@
             this.richTextBox_credits.Name = "richTextBox_credits";
             this.richTextBox_credits.Size = new System.Drawing.Size(335, 295);
             this.richTextBox_credits.TabIndex = 0;
-            this.richTextBox_credits.Text = "";
-            // 
-            // label4
-            // 
-            this.label4.AutoSize = true;
-            this.label4.Location = new System.Drawing.Point(409, 216);
-            this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(94, 65);
-            this.label4.TabIndex = 9;
-            this.label4.Text = "Clicking test sets\r\nCranky in-game\r\nto always display\r\nthat text for testing\r\npur" +
-    "poses";
+            this.richTextBox_credits.Text = "12345678901234567890123456789";
             // 
             // TextEditor
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(800, 450);
+            this.ClientSize = new System.Drawing.Size(1071, 450);
             this.Controls.Add(this.tabControl_text);
             this.Name = "TextEditor";
             this.Text = "TextEditor";
@@ -501,5 +674,20 @@
         private System.Windows.Forms.Button button_resetTest;
         private System.Windows.Forms.Button button_testThis;
         private System.Windows.Forms.Label label4;
+        private System.Windows.Forms.Label label7;
+        private System.Windows.Forms.Label label6;
+        private System.Windows.Forms.TextBox textBox_toReplaceWith;
+        private System.Windows.Forms.Label label5;
+        private System.Windows.Forms.TextBox textBox_toReplace;
+        private System.Windows.Forms.Button button_replaceAll;
+        private System.Windows.Forms.Button button_kfRefresh;
+        private System.Windows.Forms.Button button_kfResetOG;
+        private System.Windows.Forms.CheckBox checkBox_refreshAlways;
+        private System.Windows.Forms.Label label8;
+        private System.Windows.Forms.Label label9;
+        private System.Windows.Forms.Button button_mirrorAllKF;
+        private System.Windows.Forms.Button button_mirrorStages;
+        private System.Windows.Forms.Button button_mirrortextcredits;
+        private System.Windows.Forms.Button button_mirrorcast;
     }
 }

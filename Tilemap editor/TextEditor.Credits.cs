@@ -83,6 +83,30 @@ namespace Tilemap_editor
             MessageBox.Show("Done");
 
         }
+        private void button_mirrortextcredits_Click(object sender, EventArgs e)
+        {
+            string[] lines = richTextBox_credits.Lines;
+            List<string> reversed = new List<string>();
+            foreach (var line in lines)
+            {
+                string str = "";
+                foreach (var c in line)
+                {
+                    str = c + str;
+                }
+                reversed.Add(str);
+            }
+            richTextBox_credits.Lines = reversed.ToArray();
+        }
+        private void button_mirrorcast_Click(object sender, EventArgs e)
+        {            
+            for (int i = rom.CASTOFCHARACTERSSTART; i < rom.CASTOFCHARACTERSEND;)
+            {
+                rom.ReverseTextUntilNewline(ref i);
+            }
+
+        }
+
 
     }
 }

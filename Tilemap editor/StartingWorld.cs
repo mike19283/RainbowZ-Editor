@@ -19,7 +19,8 @@ namespace Tilemap_editor
             InitializeComponent();
             this.rom = rom;
             int start = rom.Read16LDA(0xb882ce);
-            numericUpDown1.Value = start;
+            numericUpDown_starting.Value = start;
+            listBox1.SelectedIndex = 0;
         }
 
         private void button1_Click(object sender, EventArgs e)
@@ -27,6 +28,9 @@ namespace Tilemap_editor
             int code = (int)numericUpDown1.Value;
             rom.Write16Skip1(0xb882ce, code);
             button1.Text = "Applied!";
+            int start = rom.Read16LDA(0xb882ce);
+            numericUpDown_starting.Value = start;
+
         }
 
         private void listBox1_SelectedIndexChanged(object sender, EventArgs e)
