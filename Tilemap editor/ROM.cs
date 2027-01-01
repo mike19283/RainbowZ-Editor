@@ -12,6 +12,7 @@ namespace Tilemap_editor
     public partial class ROM
     {
         public List<byte> rom = new List<byte>();
+        public List<byte> trueBackup = new List<byte>();
         public List<byte> tryCatch = new List<byte>();
         public byte[] backupRom;
         public string fileName = "";
@@ -24,17 +25,26 @@ namespace Tilemap_editor
         public string path = "";
         public Stack<byte[]> backedupList = new Stack<byte[]>();
         public static string emuPath;
-        public static string romPath = "test.smc";
+        public static string testRomPath = "test.smc";
         //public static string romPath = Global.romPath;
         public Dictionary<string, string> gameBGpointers = new Dictionary<string, string>();
         public Dictionary<string, string> gameObjpointers = new Dictionary<string, string>();
         public Dictionary<string, string> gameCustompointers = new Dictionary<string, string>();
 
-        public int romVersion = 0;
+        //public int romVersion = 0;
         public int backupIndex = 0;
         public string backupFileName = "";
         private int maxBackupCount = 50;
-
+        public byte[] cartridgeHeader;
+        public string headerName;
+        public byte romMakeup;
+        public byte romChipset;
+        public byte romSize;
+        public byte ramSize;
+        public byte countryCode;
+        public byte developerIDCode;
+        public byte romVersion;
+        
         public ROM(StoredData sd)
         {
             this.sd = sd;
@@ -42,6 +52,7 @@ namespace Tilemap_editor
 
         public void Load (string category = "Path") 
         {
+            DKCLevel.RefreshLoad();
             OpenFileDialog d = new OpenFileDialog();
             d.Filter = "ROM file (*.smc;*.sfc)|*.smc;*.sfc";
             d.Title = "Select a proper DKC ROM";
@@ -55,24 +66,41 @@ namespace Tilemap_editor
         public  bool LoadROM (string path, string category = "Path", bool  notHex = true)
         {
 
+            DKCLevel.RefreshLoad();
 
             // Refresh Ini
             sd.RefreshRbs();
             //Loading my file and displaying all my content.
             backupRom = File.ReadAllBytes(path);
+
             backupRom = backupRom.Skip(backupRom.Length == 0x400200 ? 0x200 : 0).ToArray();
-            
+
             // As seen in header
             var gameTitle = new ArraySegment<byte>(backupRom, 0XFFC0, 21).ToArray();
             gameTitleAsString = GetTitleFromHeader(gameTitle);
+
+            ReadCartridgeHeader();
+
+
             // Verify checksum
             //if (GetChecksum(backupRom) == 0x163e1202.ToString("x"))
-            if (backupRom[0xffdb] == 0/* && (VerifyROM(gameTitle, "DONKEY KONG COUNTRY  ") || VerifyROM(gameTitle, "DKC Hack   [DKC v1.0]"))*/)
+            if (backupRom[0xffdb] == 0 || true/* && (VerifyROM(gameTitle, "DONKEY KONG COUNTRY  ") || VerifyROM(gameTitle, "DKC Hack   [DKC v1.0]"))*/)
             {
                 AddToLevel();
 
-                // Copy backup to main
                 RestoreFromBackup();
+
+                // Copy backup to main
+                //if (category != "Prog")
+                //{
+                //    trueBackup.AddRange(backupRom);
+                //    RestoreFromBackup();
+                //}
+                //else
+                //{
+                //    rom = new List<byte>();
+                //    rom.AddRange(backupRom);
+                //}
                 loadROMSuccess = true;
 
                 this.path = path;
@@ -114,6 +142,18 @@ namespace Tilemap_editor
 
         }
 
+        private void ReadCartridgeHeader()
+        {
+            headerName = gameTitleAsString;
+            romMakeup = backupRom[0xffd5];
+            romChipset = backupRom[0xffd6];
+            romSize = backupRom[0xffd7];
+            ramSize = backupRom[0xffd8];
+            countryCode = backupRom[0xffd9];
+            developerIDCode = backupRom[0xffda];
+            romVersion = backupRom[0xffdb];
+        }
+
         private void ReadBackup()
         {
 
@@ -141,6 +181,11 @@ namespace Tilemap_editor
                 System.IO.File.WriteAllBytes(backPath, rom.ToArray());
             }
             sd.SaveRbs();
+        }
+
+        public int ReadArrAddress(int array, int index)
+        {
+            return (array & 0xff0000) | Read16(array + index);
         }
 
         public UInt16 Read8(Int32 address)
@@ -242,6 +287,17 @@ namespace Tilemap_editor
         {
             address &= (address > 0x7fffff ? 0x3fffff : 0xffffff);
             string str = "";
+            for (int i = 0; rom[address + i] != 0 && i < size; i++)
+            {
+                str += (char)rom[address + i];
+            }
+
+            return str;
+        }
+        public string ReadString (int address)
+        {
+            address &= (address > 0x7fffff ? 0x3fffff : 0xffffff);
+            string str = "";
             for (int i = 0; rom[address + i] != 0; i++)
             {
                 str += (char)rom[address + i];
@@ -252,6 +308,7 @@ namespace Tilemap_editor
 
         public byte[] ReadSubArray(Int32 address, int size, byte[] arr)
         {
+
             address &= (address > 0x7fffff ? 0x3fffff : 0xffffff);
             byte[] @return = new byte[size];
             Array.Copy(arr, address, @return, 0, size);
@@ -301,6 +358,19 @@ namespace Tilemap_editor
                 (byte)(value >> 0),
                 (byte)(value >> 8),
             };
+        }
+
+        public bool Check8BitVal(int address, int value)
+        {
+            return Read8(address) == value;
+        }
+        public bool Check16BitVal(int address, int value)
+        {
+            return Read16(address) == value;
+        }
+        public bool Check16BitValSkip1(int address, int value)
+        {
+            return Read16(++address) == value;
         }
 
 
@@ -502,11 +572,24 @@ namespace Tilemap_editor
 
             return true;
         }
+        public void ManageFullSave ()
+        {
+            byte[] arr = rom.ToArray();
+            if (Global.fullSave)
+                arr = GetFullSaveROM(arr);
+            else
+                arr = ReverseFullSaveROM(arr);
+            rom = arr.ToList();
+        }
 
 
         // Save file
         public void SaveROM(ComboBox stage)
         {
+            SetCustomAttributesIfSignature();
+
+            ManageFullSave();
+
             WriteBackup();
             System.IO.File.WriteAllBytes(fileName, rom.ToArray());
 
@@ -527,14 +610,15 @@ namespace Tilemap_editor
         // Save As file
         public void SaveAsROM()
         {
+            SetCustomAttributesIfSignature();
+
             SaveFileDialog dialog = new SaveFileDialog();
             dialog.Filter = "ROM file (*.smc)|*.smc;";
             if (dialog.ShowDialog() == DialogResult.OK)
             {
 
                 fileName = dialog.FileName;
-
-                WriteBackup();
+                WriteBackupOnLaunch();
                 System.IO.File.WriteAllBytes(dialog.FileName, rom.ToArray());
 
 
@@ -551,8 +635,18 @@ namespace Tilemap_editor
             }
         }
 
-        private void WriteBackup()
+        public void WriteBackupOnLaunch()
         {
+            //ManageFullSave();
+
+
+            WriteBackup();
+        }
+
+        public void WriteBackup()
+        {
+            //AntiPiracySkip();
+
             WriteString(Global.signatureAddress, Global.signatureString);
             backupIndex++;
             backupIndex %= maxBackupCount;
@@ -577,6 +671,24 @@ namespace Tilemap_editor
             RemoveTooMany();
         }
 
+        public void AntiPiracySkip()
+        {
+            // Anti pirate
+            Write8(0x80e9b3, 0x60);
+        }
+        public void AntiPiracySkipReverse()
+        {
+            // Anti pirate
+            Write8(0x80e9b3, 0xa7);
+        }
+
+        public bool AntiPiracyCheck()
+        {
+            // Anti pirate
+            var check = Read8(0x80e9b3);
+            return check == 0x60;
+        }
+
         private void RemoveTooMany()
         {
             var files = Directory.GetFiles("Backup Version\\" + backupFileName);
@@ -591,13 +703,25 @@ namespace Tilemap_editor
 
 
 
-        public void SaveBackup()
+        public void SaveBackup(int sender = 0)
         {
             try
             {
                 var x = Global.testROMpath;
                 //byte[] arr = Global.ToArray(rom);
-                byte[] arr = rom.ToArray();
+                //byte[] arr = rom.ToArray();
+                // Deep copy to be sure
+                var temp = new List<byte>();
+                temp.AddRange(rom);
+
+                byte[] arr = temp.ToArray();
+                if (sender == 0)
+                {
+                    arr = GetFullSaveROM(arr);
+                }
+
+                WriteMods(arr);
+
                 System.IO.File.WriteAllBytes(Global.testROMpath, arr);
             }
             catch
@@ -623,8 +747,8 @@ namespace Tilemap_editor
         }
         private void WriteToBackup ()
         {
-            backupRom = new byte[rom.Count];
-            for (int i = 0; i < backupRom.Length; i++)
+            trueBackup = new List<byte>(rom.Count);
+            for (int i = 0; i < rom.Count; i++)
             {
                 backupRom[i] = rom[i];
             }
@@ -649,8 +773,12 @@ namespace Tilemap_editor
 
         public void ExpandROM()
         {
+            rom = rom.Take(0x400000).ToList();
             // Expand logically first
             rom[0xffd7] = 0xd;
+            // Fix dkc bad call
+            //80bcfa
+            Write16Skip1(0x80bcfa, 0x15e6);
 
             // Expand to 6 mb
             var expandBy = new byte[0x200000];
@@ -673,6 +801,26 @@ namespace Tilemap_editor
             // Copy to backup
             //backupRom = temp.ToArray();
 
+        }
+        private void CustomExpand()
+        {
+            // Expand to 7.1 mb
+            var expandBy = new byte[0x310000];
+            rom.AddRange(expandBy);
+
+            // - In the file, expand to 6mb and copy the data from 0x008000-0x00FFFF to 0x408000-0x40FFFF
+            for (int i = 0x8000; i <= 0xffff; i++)
+            {
+                rom[0x400000 + i] = rom[i];
+            }
+            for (int i = 0x260000; i <= 0x26ffff; i++)
+            {
+                rom[0x400000 + i] = rom[i];
+            }
+            for (int i = 0x300000; i <= 0x30ffff; i++)
+            {
+                rom[0x400000 + i] = rom[i];
+            }
         }
         public void AddToBackupList (byte[] arr)
         {
@@ -704,7 +852,7 @@ namespace Tilemap_editor
             try
             {
                 SaveBackup();
-                System.Diagnostics.Process.Start(emuPath, romPath);
+                System.Diagnostics.Process.Start(emuPath, testRomPath);
             }
             catch (Exception ex)
             {
@@ -757,10 +905,22 @@ namespace Tilemap_editor
             @return.AddRange(rom);
             return @return;
         }
+        public bool CheckJapan()
+        {
+            var n = Read8(0xffd9);
+            return n == 0;
+        }
+
+        public bool CheckMario()
+        {
+            var str = ReadString(0xb8a17e, 5);
+            return str == "Mario" || Global.overrideASMCheck;
+        }
+
         public bool CheckSignature()
         {
             var str = ReadString(0x3AE09F, 7);
-            return str == "Rainbow";
+            return str == "Rainbow" || Global.overrideASMCheck;
         }
         public bool CheckSignatureNonASM()
         {
@@ -800,6 +960,10 @@ namespace Tilemap_editor
                     @return += (char)b;
                 }
             }
+            // Trim whitespace
+            var split = @return.Split('\n');
+            @return = string.Join("\n", split.Select(s => s.Trim()));
+
             return @return;
         }
         public string GetTextBlock(byte[] arr)
@@ -864,6 +1028,42 @@ namespace Tilemap_editor
 
         public byte[] GetByteArrayFromTextBlock(string text)
         {
+            int count = 0;
+            text += '\n';
+            List<byte> @return = new List<byte>();
+            for (int i = 1; i < text.Length; i++)
+            {
+                if (count > 29)
+                {
+                    return null;
+                }
+                var c = text[i];
+                var prev = text[i - 1];
+                if (prev == 0xa)
+                {
+                    count = 0;
+                    continue;
+                }
+                else if (c == 0xa)
+                {
+                    byte b = (byte)(prev | 0x80);
+                    @return.Add(b);
+                    count++;
+                }
+                else
+                {
+                    @return.Add((byte)prev);
+                    count++;
+                }
+            }
+            //int count = @return.Count;
+            @return.Add(0);
+
+            return @return.ToArray();
+
+        }
+        public byte[] GetByteArrayFromTextBlockOG(string text)
+        {
             text += '\n';
             List<byte> @return = new List<byte>();
             for (int i = 1; i < text.Length; i++)
@@ -884,14 +1084,24 @@ namespace Tilemap_editor
                     @return.Add((byte)prev);
                 }
             }
-            int count = @return.Count;
+            //int count = @return.Count;
             @return.Add(0);
 
             return @return.ToArray();
 
         }
-
-
+        private void SetCustomAttributesIfSignature()
+        {
+            if (CheckSignature() && Read16(CUSTOMATTRIBUTES) != 0)
+            {
+                var arr = Enumerable.Repeat((byte)0, 0x200).ToArray();
+                WriteArrToROM(arr, CUSTOMATTRIBUTES);
+            }
+        }
+        public void SetBackup(List<byte> set)
+        {
+            backupRom = set.ToArray();
+        }
 
     }
 }

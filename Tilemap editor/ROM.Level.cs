@@ -8,6 +8,40 @@ namespace Tilemap_editor
 {
     public partial class ROM
     {
+        public Dictionary<int, int> physicsOffsets = new Dictionary<int, int>()
+        {
+            [0x00] = 0x19ED00,
+            [0x01] = 0x2C15F4,
+            [0x02] = 0x300000,
+            [0x03] = 0x1BCC4C,
+            [0x04] = 0x227CA0,
+            [0x05] = 0xe9c380,
+            [0x06] = 0x016AD2,
+            [0x07] = 0x20DB16,
+            [0x08] = 0x24A349,
+            [0x09] = 0x26BE48,
+            [0x0A] = 0x28E56E,
+            [0x0B] = 0x0C83FE,
+            [0x0C] = 0x060000,
+            [0x0D] = 0x280EC0,
+        };
+        public Dictionary<int, int> physicsTileCount = new Dictionary<int, int>()
+        {
+            [0x00] = 0xEA,
+            [0x01] = 0x9A,
+            [0x02] = 0x79,
+            [0x03] = 0x43,
+            [0x04] = 0x31,
+            [0x05] = 0xc5,
+            [0x06] = 0x59,
+            [0x07] = 0x79,
+            [0x08] = 0x77,
+            [0x09] = 0x4E,
+            [0x0A] = 0x25,
+            [0x0B] = 0x5B,
+            [0x0C] = 0x11,
+            [0x0D] = 0x13,
+        };
         public Dictionary<int, string> levelThemes = new Dictionary<int, string>()
         {
             [0x00] = "Jungles",
@@ -83,17 +117,19 @@ namespace Tilemap_editor
             [0xca] = 0x00,
             [0xc5] = 0x00,
             [0xc6] = 0x00,
+            [0xa6] = 0x124,
         };
         public Dictionary<int, int> verticalCameraEnd = new Dictionary<int, int>()
         {
             [0xbf] = 0x122,
             [0xde] = 0x186,
-            [0x3e] = 0xdc,
+            [0x3e] = 0xf0,
             [0x22] = 0x54,
             [0x6d] = 0x24,
             [0xca] = 0x24,
             [0xc5] = 0x24,
             [0xc6] = 0x24,
+            [0xa6] = 0x154,
         };
 
         public Dictionary<string, Int32> levelCodeByString = new Dictionary<string, int>()
@@ -104,14 +140,14 @@ namespace Tilemap_editor
             ["Reptile Rumble"] = 0x01,
             ["Coral Capers"] = 0xbf,
             ["Barrel Cannon Canyon"] = 0x17,
-            ["Gnawty 1"] = 0xe0,
+            ["Very Gnawty's Lair"] = 0xe0,
 
             ["Winky's Walkway"] = 0xd9,
             ["Mine Cart Carnage"] = 0x2e,
             ["Bouncy Bonanza"] = 0x07,
             ["Stop & Go Station"] = 0x31,
             ["Millstone Mayhem"] = 0x42,
-            ["Necky 1"] = 0xe1,
+            ["Necky's Nuts"] = 0xe1,
 
             ["Vulture Culture"] = 0xa5,
             ["Tree Top Town"] = 0xa4,
@@ -119,7 +155,7 @@ namespace Tilemap_editor
             ["Temple Tempest"] = 0x43,
             ["Orang-utan Gang"] = 0x0d,
             ["Clam City"] = 0xde,
-            ["Queen Bee"] = 0xe5,
+            ["Bumble B Rumble"] = 0xe5,
 
             ["Snow Barrel Blast"] = 0x24,
             ["Slipslide Ride"] = 0x6d,
@@ -127,7 +163,7 @@ namespace Tilemap_editor
             ["Croctopus Chase"] = 0x3e,
             ["Torchlight Trouble"] = 0x14,
             ["Rope Bridge Rumble"] = 0xce,
-            ["Gnawty 2"] = 0xe2,
+            ["Really Gnawty Rampage"] = 0xe2,
 
             ["Oil Drum Alley"] = 0x40,
             ["Trick Track Trek"] = 0x2f,
@@ -142,23 +178,49 @@ namespace Tilemap_editor
             ["Misty Mine"] = 0x0a,
             ["Loopy Lights"] = 0x36,
             ["Platform Perils"] = 0x2b,
-            ["Necky 2"] = 0xe4,
+            ["Necky's Revenge"] = 0xe4,
 
             ["Gangplank Galleon"] = 0x68,
 
+            ["Very Gnawty's Lair"] = 0xe0,
+            ["Necky's Nuts"] = 0xe1,
+            ["Really Gnawty Rampage"] = 0xe2,
+            ["Boss Dumb Drum"] = 0xe3,
+            ["Necky's Revenge"] = 0xe4,
+            ["Bumble B Rumble"] = 0xe5,
+            ["W6"] = 0xe6,
+            ["W5"] = 0xe7,
+            ["W4"] = 0xe8,
+            ["W3"] = 0xe9,
+            ["Reptile fix"] = 0xea,
+            ["DK House"] = 0xeb,
             ["W1"] = 0xec,
             ["W2"] = 0xed,
-            ["W3"] = 0xe9,
-            ["W4"] = 0xe8,
-            ["W5"] = 0xe7,
-            ["W6"] = 0xe6,
+            ["Cranky W1"] = 0xee,
+            ["Cranky W2"] = 0xef,
+            ["Cranky W4"] = 0xf0,
+            ["Cranky W5"] = 0xf1,
+            ["Cranky W6"] = 0xf2,
+            ["Cranky W3"] = 0xf3,
+            ["Funky W1"] = 0xf4,
+            ["Funky W2"] = 0xf5,
+            ["Funky W4"] = 0xf6,
+            ["Funky W5"] = 0xf7,
+            ["Funky W6"] = 0xf8,
+            ["Funky W3"] = 0xf9,
+            ["Candy W1"] = 0xfa,
+            ["Candy W2"] = 0xfb,
+            ["Candy W4"] = 0xfc,
+            ["Candy W5"] = 0xfd,
+            ["Candy W6"] = 0xfe,
+            ["Candy W3"] = 0xff,
+
 
             ["Jungle Hijinxs (Bonus 1)"] = 0x6,
             ["Jungle Hijinxs (Bonus 2)"] = 0x1a,
 
-            ["Jungle BG2"] = 0xf0,
-            ["Cave BG2"] = 0xf1,
-            ["Glaciers BG2"] = 0xf2,
+            ["Jungle Hijinx - Kong's Cabin"] = 0x5c,
+
         };
         public Dictionary<int, int> layersByCode = new Dictionary<int, int>()
         {
@@ -184,14 +246,14 @@ namespace Tilemap_editor
             ["Reptile Rumble"] = 0x2,
             ["Coral Capers"] = 0x7,
             ["Barrel Cannon Canyon"] = 0x1,
-            ["Gnawty 1"] = 0x1a,
+            ["Very Gnawty's Lair"] = 0x1a,
 
             ["Winky's Walkway"] = 0x9,
             ["Mine Cart Carnage"] = 0xa,
             ["Bouncy Bonanza"] = 0x2,
             ["Stop & Go Station"] = 0xc,
             ["Millstone Mayhem"] = 0xff,
-            ["Necky 1"] = 0x1a,
+            ["Necky's Nuts"] = 0x1a,
 
             ["Vulture Culture"] = 0x13,
             ["Tree Top Town"] = 0x12,
@@ -199,7 +261,7 @@ namespace Tilemap_editor
             ["Temple Tempest"] = 0xff,
             ["Orang-utan Gang"] = 0x1,
             ["Clam City"] = 0x7,
-            ["Queen Bee"] = 0x1a,
+            ["Bumble B Rumble"] = 0x1a,
 
             ["Snow Barrel Blast"] = 0x8,
             ["Slipslide Ride"] = 0xf,
@@ -207,7 +269,7 @@ namespace Tilemap_editor
             ["Croctopus Chase"] = 0x7,
             ["Torchlight Trouble"] = 0x2,
             ["Rope Bridge Rumble"] = 0x12,
-            ["Gnawty 2"] = 0x1a,
+            ["Really Gnawty Rampage"] = 0x1a,
 
             ["Oil Drum Alley"] = 0xd,
             ["Trick Track Trek"] = 0x9,
@@ -223,12 +285,14 @@ namespace Tilemap_editor
             ["Misty Mine"] = 0x5,
             ["Loopy Lights"] = 0xc,
             ["Platform Perils"] = 0x9,
-            ["Necky 2"] = 0x1a,
+            ["Necky's Revenge"] = 0x1a,
 
             ["Gangplank Galleon"] = 0xf0,
 
             ["Jungle Hijinxs (Bonus 1)"] = 0x2,
             ["Jungle Hijinxs (Bonus 2)"] = 0x1,
+
+            ["Jungle Hijinx - Kong's Cabin"] = 0x1d,
         };
         public Dictionary<string, int> headerIndex = new Dictionary<string, int>()
         {
@@ -237,14 +301,14 @@ namespace Tilemap_editor
             ["Reptile Rumble"] = 0x01,
             ["Coral Capers"] = 0x5,
             ["Barrel Cannon Canyon"] = 0x0,
-            ["Gnawty 1"] = 0x0d,
+            ["Very Gnawty's Lair"] = 0x0d,
 
             ["Winky's Walkway"] = 0x2,
             ["Mine Cart Carnage"] = 0x9,
             ["Bouncy Bonanza"] = 0x01,
             ["Stop & Go Station"] = 0x3,
             ["Millstone Mayhem"] = 0x6,
-            ["Necky 1"] = 0x0d,
+            ["Necky's Nuts"] = 0x0d,
 
             ["Vulture Culture"] = 0xb,
             ["Tree Top Town"] = 0xa,
@@ -252,7 +316,7 @@ namespace Tilemap_editor
             ["Temple Tempest"] = 0x6,
             ["Orang-utan Gang"] = 0x00,
             ["Clam City"] = 0x5,
-            ["Queen Bee"] = 0x0d,
+            ["Bumble B Rumble"] = 0x0d,
 
             ["Snow Barrel Blast"] = 0x7,
             ["Slipslide Ride"] = 0x08,
@@ -260,7 +324,7 @@ namespace Tilemap_editor
             ["Croctopus Chase"] = 0x5,
             ["Torchlight Trouble"] = 0x1,
             ["Rope Bridge Rumble"] = 0xa,
-            ["Gnawty 2"] = 0x0d,
+            ["Really Gnawty Rampage"] = 0x0d,
 
             ["Oil Drum Alley"] = 0x4,
             ["Trick Track Trek"] = 0x2,
@@ -276,12 +340,15 @@ namespace Tilemap_editor
             ["Misty Mine"] = 0x3,
             ["Loopy Lights"] = 0x3,
             ["Platform Perils"] = 0x2,
-            ["Necky 2"] = 0x0d,
+            ["Necky's Revenge"] = 0x0d,
 
             ["Gangplank Galleon"] = 0xc,
 
             ["Jungle Hijinxs (Bonus 1)"] = 0x01,
             ["Jungle Hijinxs (Bonus 2)"] = 0x00,
+
+            ["Jungle Hijinx - Kong's Cabin"] = 0x0c,
+
         };
         public Dictionary<string, int> paletteOffset = new Dictionary<string, int>()
         {
@@ -293,14 +360,14 @@ namespace Tilemap_editor
             ["Reptile Rumble"] = 0xb9a01c,
             ["Coral Capers"] = 0x399c1c,
             ["Barrel Cannon Canyon"] = 0xb9a1dc,
-            ["Gnawty 1"] = 0x39CE63,
+            ["Very Gnawty's Lair"] = 0x39CE63,
 
             ["Winky's Walkway"] = 0xb9a2dc,
             ["Mine Cart Carnage"] = 0xb99a14,
             ["Bouncy Bonanza"] = 0xb9ad65,
             ["Stop & Go Station"] = 0xb9a3dc,
             ["Millstone Mayhem"] = 0xb9b3a3,
-            ["Necky 1"] = 0x39CE63,
+            ["Necky's Nuts"] = 0x39CE63,
 
             ["Vulture Culture"] = 0xb9c623,
             ["Tree Top Town"] = 0xb9b2a3,
@@ -308,7 +375,7 @@ namespace Tilemap_editor
             ["Temple Tempest"] = 0xb9b3a3,
             ["Orang-utan Gang"] = 0xb9a1dc,
             ["Clam City"] = 0xb99c1c,
-            ["Queen Bee"] = 0x39CE63,
+            ["Bumble B Rumble"] = 0x39CE63,
 
             ["Snow Barrel Blast"] = 0xb99b1c,
             ["Slipslide Ride"] = 0xb9c723,
@@ -316,7 +383,7 @@ namespace Tilemap_editor
             ["Croctopus Chase"] = 0xb99d1c,
             ["Torchlight Trouble"] = 0xb9a01c,
             ["Rope Bridge Rumble"] = 0xb9b1a3,
-            ["Gnawty 2"] = 0x39CE63,
+            ["Really Gnawty Rampage"] = 0x39CE63,
 
             ["Oil Drum Alley"] = 0xb9b0a3,
             ["Trick Track Trek"] = 0xb9a2dc,
@@ -332,13 +399,15 @@ namespace Tilemap_editor
             ["Misty Mine"] = 0xb9a3dc,
             ["Loopy Lights"] = 0xb9a3dc,
             ["Platform Perils"] = 0xb9a2dc,
-            ["Necky 2"] = 0x39CE63,
+            ["Necky's Revenge"] = 0x39CE63,
 
             ["Gangplank Galleon"] = 0x39D363,
 
 
             ["Jungle Hijinxs (Bonus 1)"] = 0xb9ad65,
             ["Jungle Hijinxs (Bonus 2)"] = 0xb9a1dc,
+
+            ["Jungle Hijinx - Kong's Cabin"] = 0xb9d683,
         };
         public Dictionary<int, int> metatilesetSize = new Dictionary<int, int>()
         {
@@ -373,14 +442,14 @@ namespace Tilemap_editor
             //["Ropey Rampage"] = 0x2000,
             ["Reptile Rumble"] = 0x1a00,
             ["Coral Capers"] = 0x1d00,
-            ["Gnawty 1"] = 0x200,
+            ["Very Gnawty's Lair"] = 0x200,
 
             ["Winky's Walkway"] = 0x13b0,
             ["Mine Cart Carnage"] = 0x4900,
             ["Bouncy Bonanza"] = 0x2480,
             ["Stop & Go Station"] = 0x2680,
             ["Millstone Mayhem"] = 0x2c00,
-            ["Necky 1"] = 0x200,
+            ["Necky's Nuts"] = 0x200,
 
             ["Vulture Culture"] = 0x2a00,
             ["Tree Top Town"] = 0x2900,
@@ -388,7 +457,7 @@ namespace Tilemap_editor
             ["Temple Tempest"] = 0x3200,
             ["Orang-utan Gang"] = 0x25e0,
             ["Clam City"] = 0x1980,
-            ["Queen Bee"] = 0x200,
+            ["Bumble B Rumble"] = 0x200,
 
             ["Snow Barrel Blast"] = 0x36e0,
             ["Slipslide Ride"] = 0x2e00,
@@ -396,7 +465,7 @@ namespace Tilemap_editor
             ["Croctopus Chase"] = 0x4400,
             ["Torchlight Trouble"] = 0x1500,
             ["Rope Bridge Rumble"] = 0x2300,
-            ["Gnawty 2"] = 0x200,
+            ["Really Gnawty Rampage"] = 0x200,
 
             ["Oil Drum Alley"] = 0x2d60,
             ["Trick Track Trek"] = 0x2e00,
@@ -411,7 +480,7 @@ namespace Tilemap_editor
             ["Misty Mine"] = 0x3180,
             ["Loopy Lights"] = 0x2f00,
             ["Platform Perils"] = 0x3080,
-            ["Necky 2"] = 0x200,
+            ["Necky's Revenge"] = 0x200,
 
             ["Gangplank Galleon"] = 0x200,
 
@@ -427,14 +496,14 @@ namespace Tilemap_editor
             ["Reptile Rumble"] = 0xda0100,
             ["Coral Capers"] = 0xe98c00,
             ["Barrel Cannon Canyon"] = 0xd96360,
-            ["Gnawty 1"] = 0x03EDA0,
+            ["Very Gnawty's Lair"] = 0x03EDA0,
 
             ["Winky's Walkway"] = 0xcbcc80,
             ["Mine Cart Carnage"] = 0xe60d88,
             ["Bouncy Bonanza"] = 0xda1b00,
             ["Stop & Go Station"] = 0xdb3a4c,
             ["Millstone Mayhem"] = 0xec1f28,
-            ["Necky 1"] = 0x03EDA0,
+            ["Necky's Nuts"] = 0x03EEA0,
 
             ["Vulture Culture"] = 0xc36400,
             ["Tree Top Town"] = 0xc30000,
@@ -442,7 +511,7 @@ namespace Tilemap_editor
             ["Temple Tempest"] = 0xec4b28,
             ["Orang-utan Gang"] = 0xd93780,
             ["Clam City"] = 0xe9aa00,
-            ["Queen Bee"] = 0x03EDA0,
+            ["Bumble B Rumble"] = 0x03EDA0,
 
             ["Snow Barrel Blast"] = 0xe03836,
             ["Slipslide Ride"] = 0xe105e5,
@@ -450,7 +519,7 @@ namespace Tilemap_editor
             ["Croctopus Chase"] = 0xe93080,
             ["Torchlight Trouble"] = 0xda7100,
             ["Rope Bridge Rumble"] = 0xc32b00,
-            ["Gnawty 2"] = 0x03EDA0,
+            ["Really Gnawty Rampage"] = 0x03EDA0,
 
             ["Oil Drum Alley"] = 0xe20200,
             ["Trick Track Trek"] = 0xcb6b80,
@@ -458,14 +527,14 @@ namespace Tilemap_editor
             ["Poison Pond"] = 0xe90000,
             ["Mine Cart Madness"] = 0xcb0000,
             ["Blackout Basement"] = 0xe22f60,
-            ["Boss Dumb Drum"] = 0x03EDA0,
+            ["Boss Dumb Drum"] = 0x03EEA0,
 
             ["Tanked Up Trouble"] = 0xcb9980,
             ["Manic Mincers"] = 0xda4080,
             ["Misty Mine"] = 0xdb08cc,
             ["Loopy Lights"] = 0xdb67cc,
             ["Platform Perils"] = 0xcb3b00,
-            ["Necky 2"] = 0x03EDA0,
+            ["Necky's Revenge"] = 0x03EEA0,
 
             ["Gangplank Galleon"] = 0xe30000,
 
@@ -703,7 +772,33 @@ namespace Tilemap_editor
             [0xe2] = "Really Gnawty Rampage",
             [0xe3] = "Boss Dumb Drum",
             [0xe4] = "Necky's Revenge",
-            [0xe5] = "Bumble B Rumble"
+            [0xe5] = "Bumble B Rumble",
+            [0xe6] = "W6",
+            [0xe7] = "W5",
+            [0xe8] = "W4",
+            [0xe9] = "W3",
+            [0xea] = "Reptile fix",
+            [0xeb] = "DK House",
+            [0xec] = "W1",
+            [0xed] = "W2",
+            [0xee] = "Cranky W1",
+            [0xef] = "Cranky W2",
+            [0xf0] = "Cranky W4",
+            [0xf1] = "Cranky W5",
+            [0xf2] = "Cranky W6",
+            [0xf3] = "Cranky W3",
+            [0xf4] = "Funky W1",
+            [0xf5] = "Funky W2",
+            [0xf6] = "Funky W4",
+            [0xf7] = "Funky W5",
+            [0xf8] = "Funky W6",
+            [0xf9] = "Funky W3",
+            [0xfa] = "Candy W1",
+            [0xfb] = "Candy W2",
+            [0xfc] = "Candy W4",
+            [0xfd] = "Candy W5",
+            [0xfe] = "Candy W6",
+            [0xff] = "Candy W3",
         };
 
         public Dictionary<int, bool> isBonus = new Dictionary<int, bool>()
@@ -723,6 +818,16 @@ namespace Tilemap_editor
             headerIndex[lvl] = headerIndex1;
             isBonus[code] = true;
         }
+        public void AddToLevelFunc(string lvl, int palette, int tilemapStart, int tilemapSize, int tilemapIndex, int headerIndex1, int code, bool bonus )
+        {
+            paletteOffset[lvl] = palette;
+            allTilemapOffsets[lvl] = tilemapStart;
+            allTilemapSizes[lvl] = tilemapSize;
+            levelCodeByString[lvl] = code;
+            tilesetIndexByStage[lvl] = tilemapIndex;
+            headerIndex[lvl] = headerIndex1;
+            isBonus[code] = bonus;
+        }
         public void AddToLevelFunc(string lvl, int palette, int tilemapIndex, int headerIndex1, int code)
         {
             paletteOffset[lvl] = palette;
@@ -735,7 +840,12 @@ namespace Tilemap_editor
         // lvl, pal, tmIndex, headerIndex1, code
         public void AddToLevel()
         {
+             //["Jungle Hijinxs (Bonus 1)"] = 0xda6900,
+            //["Jungle Hijinxs (Bonus 2)"] = 0xd95d60,
             // Add bonuses
+            AddToLevelFunc("Jungle Hijinxs - Bonus 1", 0xb9ad65, 0xda6900, 0x400, 2, 1, 0x6);
+            AddToLevelFunc("Jungle Hijinxs - Bonus 2", 0xb9a1dc, 0xd95d60, 0x100, 1, 0, 0x1a);
+
             AddToLevelFunc("Ropey Rampage - Bonus 1", 0xb9a1dc, 0xd95f60, 0x400, 1, 0, 0x1c);
             AddToLevelFunc("Ropey Rampage - Bonus 2", 0xb9a1dc, 0xd95d60, 0x100, 1, 0, 0x1b);
             AddToLevelFunc("Reptile Rumble - Bonus 1", 0xb9a01c, 0xda6900, 0x300, 2, 1, 0x2);
@@ -760,7 +870,7 @@ namespace Tilemap_editor
             AddToLevelFunc("Tree Top Town - Bonus 1", 0xb9b2a3, 0x12, 0xa, 0xb4);
             AddToLevelFunc("Tree Top Town - Bonus 2", 0xb9b2a3, 0x12, 0xa, 0xb3);
             AddToLevelFunc("Forest Frenzy - Bonus 1", 0xb9c623, 0xc38dfe, 0x100, 0x13, 0xb, 0xdc);
-            AddToLevelFunc("Forest Frenzy - Bonus 2", 0xb9c623, 0xc38dfe, 0x1600, 0x13, 0xb, 0xd4);
+            AddToLevelFunc("Forest Frenzy - Bonus 2", 0xb9c623, 0xc36200 + 0x5900, 0x100, 0x13, 0xb, 0xd4);
             AddToLevelFunc("Temple Tempest - Bonus 1", 0xb9b3a3, 0xec1728, 0x400, 0xff, 6, 0x52);
             AddToLevelFunc("Temple Tempest - Bonus 2", 0xb9b3a3, 0xec1728, 0x100, 0xff, 6, 0x53);
             // 20, 1f, 1e, 5b, 5a
@@ -774,9 +884,9 @@ namespace Tilemap_editor
             AddToLevelFunc("Snow Barrel Blast - Bonus 2", 0xb99b1c, 0xe06f36, 0x100, 8, 7, 0x69);
             AddToLevelFunc("Snow Barrel Blast - Bonus 3", 0xb99b1c, 0xe07036, 0x400, 8, 7, 0x66);
             //ca,c5,c6
-            //AddToLevelFunc("Slipslide Ride - Bonus 1", 0xb9c723, 0xe105e5, 0x400, 0xf, 8, 0xca);
-            //AddToLevelFunc("Slipslide Ride - Bonus 2", 0xb9c723, 0xe105e5, 0x400, 0xf, 8, 0xca);
-            //AddToLevelFunc("Slipslide Ride - Bonus 3", 0xb9c723, 0xe101e5, 0x800, 0xf, 8, 0xca);
+            AddToLevelFunc("Slipslide Ride - Bonus 1", 0xb9c723, 0xe105e5 + 0x200, 0x100, 0xf, 8, 0xca);
+            AddToLevelFunc("Slipslide Ride - Bonus 2", 0xb9c723, 0xe105e5 + 0x200, 0x100, 0xf, 8, 0xc5);
+            AddToLevelFunc("Slipslide Ride - Bonus 3", 0xb9c723, 0xe101e5, 0x200, 0xf, 8, 0xc6);
             AddToLevelFunc("Ice Age Alley - Bonus 1", 0xb99b1c, 0xe07636, 0x200, 8, 7, 0x6a);
             AddToLevelFunc("Ice Age Alley - Bonus 2", 0xb99b1c, 0xe07036, 0x100, 8, 7, 0x6b);
             AddToLevelFunc("Torchlight Trouble - Bonus 1", 0xb9a01c, 2, 1, 0xc1);
@@ -818,6 +928,19 @@ namespace Tilemap_editor
             AddToLevelFunc("Platform Perils - Bonus 1", 0xb9a2dc, 0x9, 2, 0x4e);
             AddToLevelFunc("Platform Perils - Bonus 2", 0xb9a2dc, 0x9, 2, 0x50);
 
+            // lvl, pal, tmStart, tmSize, tmIndex, headerIndex1, code
+            AddToLevelFunc("Jungle Hijinx - Kong's Banana Hoard (empty)", 0xb9a01c, 0xdab000, 0x100, 2, 1, 0x47);
+            AddToLevelFunc("Jungle Hijinx - Kong's Banana Hoard (full)", 0xb9a01c, 0xdab000, 0x100, 2, 1, 0x4c);
+
+            AddToLevelFunc("Jungle Hijinx - Kong's Cabin", 0xb9a01c, 0xe30000, 0x100, 0x1d, 1, 0x5c);
+
+            AddToLevelFunc("Expresso Bonus", 0xb9a1dc, 0xd99460, 0xa2c0 - 0x9460 + 0x100, 1, 0, 0x6c, false);
+            AddToLevelFunc("Rambi Bonus", 0xb99b1c, 0xe03636 + 0x6ba0, 0x7360 - 0x6ba0 + 0x100, 8, 7, 0xd2, false);
+            AddToLevelFunc("Winky Bonus", 0xb9a01c, 0xdab500, 0xbe00 - 0xb500 + 0x100, 2, 1, 0xd3, false);
+            AddToLevelFunc("Enguarde Bonus", 0xb99c1c, 0xe97500, 0x1700, 7, 5, 0xa6, false);
+
+
+            AddToLevelFunc("Animal Token Room", 0xb9a01c, 0xdaaf00, 0x200, 2, 1, 0x34);
 
         }
 
@@ -826,8 +949,10 @@ namespace Tilemap_editor
         {
             //if (Global.mod && lvlCode == 0xc)
             //{
-                //return 0x4546f8;
+            //return 0x4546f8;
             //}
+            if (index == 0x1d)
+                return 0xcf84a0;
 
             if (index == 0xff)
                 return 0xe73bde;
@@ -917,7 +1042,7 @@ namespace Tilemap_editor
 
         public byte[] GetDecompressedTiles(int offset)
         {
-            var arr = ReadSubArray(offset, 0x10000 /* Decompression automatically stops */, rom.ToArray());            
+            var arr = ReadSubArray(offset, 0x40000 /* Decompression automatically stops */, rom.ToArray());            
             var decompressed = DecompressDKC1(arr);
             var temp = new byte[0x100 * 4 * 0x20];
             Array.Copy(decompressed, temp, decompressed.Length);
@@ -927,12 +1052,12 @@ namespace Tilemap_editor
         public bool IsVertical (int lvlCode)
         {
             // 4 18 21 23 30 - combo box indexes
-            return lvlCode == 0xbf || lvlCode == 0xde || lvlCode == 0x6d || lvlCode == 0x3e || lvlCode == 0x22 || lvlCode == 0xca || lvlCode == 0xc5 || lvlCode == 0xc6 ? true : false;
+            return lvlCode == 0xbf || lvlCode == 0xde || lvlCode == 0x6d || lvlCode == 0x3e || lvlCode == 0x22 || lvlCode == 0xca || lvlCode == 0xc5 || lvlCode == 0xcb || lvlCode == 0xc7 || lvlCode == 0xc8 || lvlCode == 0xc6 || lvlCode == 0xa6 || lvlCode == 0xdf || lvlCode == 0x2a || lvlCode == 0x3f || lvlCode == 0xab || lvlCode == 0xc0 ? true : false;
         }
         public bool IsWater (int lvlCode)
         {
             // 4 18 21 23 30 - combo box indexes
-            return lvlCode == 0xbf || lvlCode == 0xde || lvlCode == 0x3e || lvlCode == 0x22 ? true : false;
+            return lvlCode == 0xbf || lvlCode == 0xde || lvlCode == 0x3e || lvlCode == 0x22 || lvlCode == 0xa6 ? true : false;
         }
 
         public Dictionary<int, int> startHeight = new Dictionary<int, int>()

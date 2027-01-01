@@ -34,7 +34,7 @@ namespace Tilemap_editor
             return localList.ToArray();
         }
 
-        public Stage GetStage(byte tempLevelCode)
+        public Stage GetStage(byte tempLevelCode, bool noREverse = true)
         {
             /* 
             $B8/9F18 A6 3E       LDX $3E    [$00:003E]   A:00B8 X:0000 Y:0008 P:envmxdIzc
@@ -65,14 +65,40 @@ namespace Tilemap_editor
             do
             {
                 stage += Convert.ToChar(rom[currentAddress]);
-                usedSpace_Stage[boolIndex++] = true;
+                if (noREverse)
+                    usedSpace_Stage[boolIndex++] = true;
                 // Increment address
                 currentAddress++;
             } while ((rom[currentAddress] & 0x80) == 0);
             stage += (char)(rom[currentAddress] - 0x80);
-            usedSpace_Stage[boolIndex++] = true;
+            if (noREverse)
+                usedSpace_Stage[boolIndex++] = true;
             return new Stage(stage,address);
         }
+        public void ReverseTextUntilNewline(ref int address)
+        {
+            int originalAddress = address;
+            while (true)
+            {
+                int b = Read8(address);
+                if (b >= 0x80)
+                {
+                    b ^= 0x80;
+                    Write8(address++, b);
+                    break;
+                }
+                address++;
+            }
+            int size = address - originalAddress;
+            //byte[] arr = rom.Skip(originalAddress).Take(size).ToArray();
+            byte[] arr = ReadSubArray(originalAddress, size, rom.ToArray());
+            arr[0] ^= 0x80;
+            var reversed = arr.Reverse().ToArray();
+            WriteArrToROM(reversed, originalAddress);
+            
+
+        }
+
 
     }
     public class Stage

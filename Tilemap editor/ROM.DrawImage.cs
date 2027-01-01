@@ -213,6 +213,45 @@ namespace Tilemap_editor
             return bmp;
         }
         #endregion
+        public void FlipImageInROM (int tilemapOffset, int tilemapSize)
+        {
+            var arr = ReadSubIntArray(tilemapOffset, tilemapSize, rom.ToArray());
+            int yLimit = (tilemapSize / 2) / 0x20;
+            for (int y = 0; y < yLimit; y++)
+            {
+                for (int x = 0; x < 16; x++)
+                {
+                    int startI = y * 32 + x;
+                    int endI = (y + 1) * 32 - x - 1;
+                    int l = arr[startI];
+                    int r = arr[endI];
+                    l ^= 0x4000;
+                    r ^= 0x4000;
+                    arr[startI] = r;
+                    arr[endI] = l;
+                }
+            }
+            WriteArrOfIntsToROM(arr, tilemapOffset);
+
+        }
+        public void ShiftImageInROM (int tilemapOffset, int tilemapSize)
+        {
+            var arr = ReadSubIntArray(tilemapOffset, tilemapSize, rom.ToArray());
+            List<int> newTm = new List<int>();
+            int yLimit = (tilemapSize / 2) / 0x20;
+            for (int y = 0; y < yLimit; y++)
+            {
+                int x = 16;
+                do
+                {
+                    int val = arr[y * 32 + x];
+                    newTm.Add(val);
+                    x++;
+                    if (x == 32) x = 0;
+                } while (x != 16);
+            }
+            WriteArrOfIntsToROM(newTm.ToArray(), tilemapOffset);
+        }
 
     }
 }

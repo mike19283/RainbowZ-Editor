@@ -32,66 +32,69 @@ namespace Tilemap_editor
 
 
 			List<byte> decompressed = new List<byte>();
-			// Index in compressed
-			int cIndex = 0x80;
-			// Loop through compressed commands
-			while (compressed[cIndex] != 0)
+            try
             {
-				byte command = compressed[cIndex++];
-				// Raw, write, copy, common
-				byte rawCommand = (byte)(command & 0xc0);
-				if (rawCommand == 0xc0)
+                // Index in compressed
+                int cIndex = 0x80;
+                // Loop through compressed commands
+                while (compressed[cIndex] != 0)
                 {
-					// Common
-					int commonIndex = (command & 0x3f) * 2;
-					decompressed.Add(compressed[commonIndex++]);
-					decompressed.Add(compressed[commonIndex++]);
-
-				}
-				else if (rawCommand == 0x80)
-				{
-					// Copy
-					int n = command & 0x3f;
-					// Index in decompressed
-					int dIndex = (compressed[cIndex++] << 0) | (compressed[cIndex++] << 8);
-
-					// Copy n bytes
-					while (n-- > 0)
+                    byte command = compressed[cIndex++];
+                    // Raw, write, copy, common
+                    byte rawCommand = (byte)(command & 0xc0);
+                    if (rawCommand == 0xc0)
                     {
-						decompressed.Add(decompressed[dIndex++]);
+                        // Common
+                        int commonIndex = (command & 0x3f) * 2;
+                        decompressed.Add(compressed[commonIndex++]);
+                        decompressed.Add(compressed[commonIndex++]);
+
                     }
-
-				}
-				else if (rawCommand == 0x40)
-				{
-					// Write
-					int n = command & 0x3f;
-					byte toRepeat = compressed[cIndex++];
-					while (n-- > 0)
+                    else if (rawCommand == 0x80)
                     {
-						decompressed.Add(toRepeat);
+                        // Copy
+                        int n = command & 0x3f;
+                        // Index in decompressed
+                        int dIndex = (compressed[cIndex++] << 0) | (compressed[cIndex++] << 8);
+                        // Copy n bytes
+                        while (n-- > 0)
+                        {
+                            decompressed.Add(decompressed[dIndex++]);
+                        }
+
                     }
-				}
-				else if (rawCommand < 0x40)
-                {
-					// Raw
-					int n = command & 0x3f;
-
-					// Loop through number of raw
-					while (n-- > 0)
+                    else if (rawCommand == 0x40)
                     {
-						decompressed.Add(compressed[cIndex++]);
+                        // Write
+                        int n = command & 0x3f;
+                        byte toRepeat = compressed[cIndex++];
+                        while (n-- > 0)
+                        {
+                            decompressed.Add(toRepeat);
+                        }
+                    }
+                    else if (rawCommand < 0x40)
+                    {
+                        // Raw
+                        int n = command & 0x3f;
+
+                        // Loop through number of raw
+                        while (n-- > 0)
+                        {
+                            decompressed.Add(compressed[cIndex++]);
+                        }
+
+                    }
+                    else
+                    {
+                        throw new Exception("Invalid command");
                     }
 
                 }
-				else
-                {
-					throw new Exception("Invalid command");
-                }
 
-			}
-
-			compressedSize = cIndex;
+                compressedSize = cIndex;
+            }
+            catch { }
 			
 			return decompressed.ToArray();
 

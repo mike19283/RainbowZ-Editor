@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -44,8 +45,36 @@ namespace Tilemap_editor
             {
                 backups = new List<FileBackups>();
             }
+            try
+            {
+                ReformatBackups();
 
+                //backups = backups.OrderByDescending(e => DateTime.Parse(e.display).Year).ThenByDescending(e => DateTime.Parse(e.display).Month).ThenByDescending(e => DateTime.Parse(e.display).Day).ThenByDescending(e => DateTime.Parse(e.display).Hour).ThenByDescending(e => DateTime.Parse(e.display).Minute).ThenByDescending(e => DateTime.Parse(e.display).Second).ToList();
+                backups = backups.OrderByDescending(e => DateTime.Parse(e.display)).ToList();
+                List<FileBackups> sorted = new List<FileBackups>();
+                List<DateTime> dates = backups.Select(e => DateTime.Parse(e.display)).ToList();
+                // DEBUG
+                dates = dates.OrderByDescending(e => e.Year).ThenByDescending(e => e.Month).ThenByDescending(e => e.Day).ThenByDescending(e => e.Hour).ThenByDescending(e => e.Minute).ThenByDescending(e => e.Second).ToList();
+            }
+            catch { }
             listBox_backups.Items.AddRange(backups.ToArray());
+            listBox_backups.SelectedIndex = backups.Count > 0 ? 0 : -1;
+        }
+
+        private void ReformatBackups()
+        {
+            for (int i = 0; i < backups.Count; i++)
+            {
+                string str = backups[i].display;
+                int firstSpace = backups[i].display.IndexOf(' ');
+                int lastSpace = backups[i].display.LastIndexOf(' ');
+                string start = str.Substring(0, firstSpace).Trim();
+                string mid = str.Substring(firstSpace + 1, lastSpace - firstSpace).Trim();
+                string end = str.Substring(lastSpace).Trim();
+                mid = mid.Replace(' ', ':');
+                string res = $"{start} {mid} {end}";
+                backups[i].display = res;
+            }
         }
 
         private void button_restore_Click(object sender, EventArgs e)
@@ -83,12 +112,13 @@ namespace Tilemap_editor
     public class FileBackups
     {
         public string path;
-        string display;
+        public string display;
 
         public FileBackups(string path)
         {
             this.path = path;
             this.display = Global.FileNameParse(path);
+
         }
         public override string ToString()
         {

@@ -13,7 +13,48 @@ namespace Tilemap_editor
         bool custom = true;
 
         public List<string> objectListRaw = new List<string>();
-        public List<string> objectListRawBackup = new List<string>()
+        public static string[] marioObjects = new string[]
+        {
+            "Mario:",
+            "Star=0003",
+            "Star can=0002",
+            "Mushroom=0005",
+            "Fire Flower=0006",
+            "Mushroom Block=0007",
+            "Mushroom Kaizo Block=001c",
+            "Fire Flower Block=0008",
+            "Fire Flower Kaizo Block=001d",
+            "Star Block=001a",
+            "Kaizo Star Block=001b",
+            "Yoshi Block=000e",
+            "Kaizo Yoshi Block=000f",
+            "",
+            "Normal Block=0004",
+            "Gnawty Block=000a",
+            "Manky Block=000c",
+            "Kritter Block=0010",
+            "Klaptrap Block=0012",
+            "Purple Klaptrap Block=0014",
+            "Klump Block=0016",
+            "Zinger Block=0018",
+            "",
+            "Kaizo Block=000b",
+            "Kaizo Gnawty Block=0009",
+            "Kaizo Manky Block=000d",
+            "Kaizo Kritter Block=0011",
+            "Kaizo Klaptrap Block=0013",
+            "Kaizo Purple Klaptrap Block=0015",
+            "Kaizo Klump Block=0017",
+            "Kaizo Zinger Block=0019",
+            "",
+            "Steel barrel block=001e",
+            "Vine barrel block=001f",
+            "TNT barrel block=0020",
+            "",
+
+        };
+
+        public List<string> customObjectListRawBackup = new List<string>()
         {
             "Custom:",
             "Evil Winky=0000",
@@ -149,6 +190,10 @@ namespace Tilemap_editor
             "Script_Upside_Down_E671_OIL_Drum__interval_between_flame_rise_=0169",
             "Script_Upside_Down_E67B_OIL_Drum__rapid_flame_rise_=016A",
 
+
+        };
+        public List<string> objectListRawBackup = new List<string>()
+        {
 
             "",
             "Animal Crates:",
@@ -712,6 +757,12 @@ namespace Tilemap_editor
             "Fueled Platform #1 (Tanked Up Trouble)=E07F",
             "Fueled Platform #2 (Tanked Up Trouble)=E095",
             "",
+            "Giant Token:",
+            "Rambi =FD6B",
+            "Expresso =FD6B",
+            "Winky =FD7D",
+            "Enguarde =FD8B",
+            "",
             "Gnawty:",
             "Gnawty (constant movement)=B413",
             "Gnawty (move b/f backward)=BB77",
@@ -1251,7 +1302,8 @@ namespace Tilemap_editor
             "Purple Croctopus=E20D",
             "Purple Croctopus=E21F",
             "Purple Croctopus=E24B",
-            "Purple Croctopus=E26F",
+            "Purple Croctopus (counterclockwise)=E26F",
+            "Purple Croctopus (clockwise)=E25D",
             "",
             "Squidge (moving down, fast)=C159",
             "Squidge (moving left)=C17D",
@@ -1491,6 +1543,7 @@ namespace Tilemap_editor
         public Dictionary<int, string> objectStringByIndex = new Dictionary<int, string>();
         public Dictionary<int, int> objectCodeByIndex = new Dictionary<int, int>();
         public Dictionary<int, int> objectIndexByCode = new Dictionary<int, int>();
+        public Dictionary<int, int> objectIndexByCode2 = new Dictionary<int, int>();
         public List<string> objectString = new List<string>();
         public List<string> objectCategories = new List<string>();
         public Dictionary<string, int> objectCategoriesByString = new Dictionary<string, int>();
@@ -1504,12 +1557,13 @@ namespace Tilemap_editor
             objectCategories = new List<string>();
             objectCategoriesByString = new Dictionary<string, int>();
             objectIndexByCode = new Dictionary<int, int>();
+            objectIndexByCode2 = new Dictionary<int, int>();
             objectIndexByString = new Dictionary<string, int>();
             objectCodeByIndex = new Dictionary<int, int>();
             objectStringByIndex = new Dictionary<int, string>();
             objectPointerByString = new Dictionary<string, int>();
             objectStringByPointer = new Dictionary<int, string>();
-
+            int index = 0;
             for (int i = 0; i < objectListRaw.Count; i++)
             {
                 // What are we looking at?
@@ -1545,6 +1599,7 @@ namespace Tilemap_editor
 
                 objectString.Add(itemByString);
                 objectCodeByIndex[i] = itemByCode;
+                objectIndexByCode2[itemByCode] = index++;
                 objectIndexByCode[itemByCode] = i;
                 objectStringByIndex[i] = itemByString;
                 objectIndexByString[itemByString] = i;
@@ -1888,6 +1943,7 @@ namespace Tilemap_editor
                                 int newPtr = Read16(offset + 2);
                                 stack.Push(offset + mod);
                                 offset = (bank << 16) | (newPtr << 0);
+                                entityKeyValues[key] = ekv;
                                 continue;
                                 break;
                             case 0x80:
@@ -1898,6 +1954,9 @@ namespace Tilemap_editor
                                 offset = stack.Pop();
                                 continue;
 
+                                break;
+                            case 0x97:
+                                //ekv.values.Add(Read16(offset + mod));
                                 break;
                             default:
                                 break;
@@ -1922,6 +1981,134 @@ namespace Tilemap_editor
 
             return entityKeyValues;
 
+        }
+        public bool TestEntityKeyValue(int pointer)
+        {
+            byte[] paramCountLut = new byte[] { 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 2, 2, 1, 2, 0, 3, 1, 1, 1 };
+            Dictionary<int, EntityKeyValue> entityKeyValues;
+
+            entityKeyValues = new Dictionary<int, EntityKeyValue>();
+            string str = pointer.ToString("X");
+
+            Stack<int> stack = new Stack<int>();
+
+            int offset = 0xb50000 | pointer;
+
+
+            offset &= 0xffff;
+
+            if (offset > 0x8000)
+            {
+                offset |= 0xb50000;
+            }
+            else
+            {
+                //0xbbb154 - scripts start
+                int tempPointer = pointer * 4;
+                offset = (int)Read24(tempPointer + 0xbae0a7);
+                //return new List<string>();
+            }
+
+
+            int times = 0;
+
+            try
+            {
+                while (true)
+                {
+                    // To avoid infinite loops
+                    if (times++ > 100)
+                    {
+                        throw new Exception("Timed out. Custom");
+                    }
+                    int mod = 0;
+                    int key = Read16(offset + mod);
+                    mod += 2;
+                    EntityKeyValue ekv = new EntityKeyValue(key, offset);
+                    if (key >= 0x8000)
+                    {
+                        int commandIndex = key >> 8;
+                        commandIndex &= 0x7f;
+                        var @params = paramCountLut[commandIndex];
+                        while (@params-- > 0)
+                        {
+                            ekv.values.Add(Read16(offset + mod));
+                            mod += 2;
+                        }
+                        switch (key >> 8)
+                        {
+                            case 0x82:
+                                int bank = Read8(offset);
+                                if (bank == 0)
+                                {
+                                    bank = 0xb5;
+                                }
+                                int newPtr = Read16(offset + 2);
+                                stack.Push(offset + mod);
+                                offset = (bank << 16) | (newPtr << 0);
+                                continue;
+                                break;
+                            case 0x80:
+                                if (stack.Count <= 0)
+                                {
+                                    return true;
+                                }
+                                offset = stack.Pop();
+                                continue;
+
+                                break;
+                            default:
+                                break;
+                        }
+                    }
+                    else
+                    {
+                        ekv.values.Add(Read16(offset + mod));
+                        mod += 2;
+                    }
+                    offset += mod;
+                    // Finally add to our list
+                    entityKeyValues[key] = ekv;
+                }
+
+
+            }
+            catch (Exception ex)
+            {
+                return false;
+            }
+
+            //return entityKeyValues;
+
+        }
+        public List<string> ObjectsDeepCopy(List<string> toCopy)
+        {
+            List<string> @return = new List<string>();
+            @return.AddRange(toCopy);
+            return @return;
+        }
+        public int GetSpriteIndex(int defaultAnim)
+        {
+            int animationArray = Read16(0xbe8572 + defaultAnim * 2);
+            //int index = (Read8(animationArray) == 0x81) ? 5 : 1;
+            int index = 1;
+            int indexPtr = 0xbe0000 + animationArray + index;
+            return Read16(indexPtr);
+        }
+
+        public void FreshObject(Dictionary<string, string> rbs)
+        {
+            objectListRaw = new List<string>();
+            if (CheckMario())
+            {
+                objectListRaw.AddRange(marioObjects);
+            }
+            if (CheckSignature() && !CheckMario())
+            {
+                objectListRaw.AddRange(customObjectListRawBackup);
+            }
+            objectListRaw.AddRange(rbs.Values.ToList());
+            ObjectParse();
         }
 
 
