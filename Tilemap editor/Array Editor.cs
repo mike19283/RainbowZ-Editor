@@ -27,8 +27,8 @@ namespace Tilemap_editor
             ["Overworld palettes"] = 0x80e1de,
             ["Object Maps"] = 0xbd8000,
             ["Entrance style"] = 0xbffd60,
-            ["???"] = 0xbbcc9c,
-            ["Perils links"] = 0x10ee96,
+            ["GFX Array"] = 0xbbcc9c,
+            //["Perils links"] = 0x10ee96,
         };
         Dictionary<string, int> lutSizes = new Dictionary<string, int>()
         {
@@ -41,7 +41,7 @@ namespace Tilemap_editor
             ["Overworld palettes"] = 26,
             ["Object Maps"] = 0xe5 * 2,
             ["Entrance style"] = 0x1cc,
-            ["???"] = 10996,
+            ["GFX Array"] = 10996,
             ["Perils links"] = 18 * 8,
         };
         Dictionary<string, int> indexLength = new Dictionary<string, int>()
@@ -55,7 +55,7 @@ namespace Tilemap_editor
             ["Overworld palettes"] = 2,
             ["Object Maps"] = 2,
             ["Entrance style"] = 2,
-            ["???"] = 4,
+            ["GFX Array"] = 4,
             ["Perils links"] = 8,
         };
         Dictionary<string, int> indexedBy = new Dictionary<string, int>()
@@ -69,14 +69,17 @@ namespace Tilemap_editor
             ["Overworld palettes"] = 2,
             ["Object Maps"] = 0x3e,
             ["Entrance style"] = 0x3e,
-            ["???"] = 4,
+            ["GFX Array"] = 4,
             ["Perils links"] = 5,
         };
+        Form1 form;
 
-        public Array_Editor(ROM rom)
+
+        public Array_Editor(ROM rom, Form1 form)
         {
             InitializeComponent();
             this.rom = rom;
+            this.form = form;
 
             list = LoadListbox();
             listBox_addresses.Items.AddRange(list.ToArray());
@@ -122,6 +125,24 @@ namespace Tilemap_editor
                 string text = richTextBox_array.Text;
                 text = text.Replace("\n", "").Replace("\r","");
                 text = text.Replace(" ", "");
+                if (listBox_addresses.SelectedIndex == 7)
+                {
+                    int pointer = Convert.ToInt32((text.Substring(2) + text.Substring(0, 2)), 16);
+                    int pointAdd = 0xbd0000 | pointer;
+                    var zeroes = Enumerable.Repeat((byte)0, 16);
+                    var subArray = rom.ReadSubArray(pointAdd, 16, rom.rom.ToArray());
+                    if (!subArray.SequenceEqual(zeroes))
+                    {
+                        if (MessageBox.Show("Potentially bad data. Continue?", "WARNING", MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation) == DialogResult.No)
+                        {
+                            throw new Exception("Better safe than sorry!");
+                        }
+                    }
+
+
+                }
+
+
                 if (text.Length / 2 < item.indexSize)
                 {
                     throw new Exception("Not enough data provided!");
@@ -137,6 +158,32 @@ namespace Tilemap_editor
                     rom.Write8(address++, value);
                 }
 
+                if (listBox_addresses.SelectedIndex == 7)
+                {
+                    int pointer = Convert.ToInt32((text.Substring(2) + text.Substring(0, 2)),16);
+                    int pointAdd = 0xbd0000 | pointer;
+                    var zeroes = Enumerable.Repeat((byte)0, 8);
+                    var subArray = rom.ReadSubArray(pointAdd + 8, 8, rom.rom.ToArray());
+                    byte[] dummyEntity = new byte[]
+                    {
+                        0x01, 0x00,
+                        0x00, 0x00,
+                        0x00, 0x00,
+                        0x1f, 0xa5,
+                    };
+
+                    while (subArray.SequenceEqual(zeroes))
+                    {
+                        rom.WriteArrToROM(dummyEntity, pointAdd);
+                        pointAdd += 8;
+                        subArray = rom.ReadSubArray(pointAdd + 8, 8, rom.rom.ToArray());
+
+
+                    }
+
+                    Global.writeEntitiesTemp = false;
+                    form.Level_select_Click(0, new EventArgs());
+                }
 
                 MessageBox.Show("Changed!");
             }
@@ -282,16 +329,16 @@ namespace Tilemap_editor
             {
                 try
                 {
-                    return $"{index.ToString($"X2")} - {rom.nameByLevelCode[index]}";
+                    return $"{(index * indexSize).ToString($"X2")} - {rom.nameByLevelCode[index]}";
                 }
                 catch
                 {
-                    return $"{index.ToString($"X{indexSize}")}";
+                    return $"{(index * indexSize).ToString($"X{indexSize}")}";
                 }
             }
             else
             {
-                return $"{index.ToString($"X2")}";
+                return $"{(index * indexSize).ToString($"X2")}";
             }
         }
     }

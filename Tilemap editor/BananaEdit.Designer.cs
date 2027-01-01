@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
             this.listBox_entities = new System.Windows.Forms.ListBox();
             this.numericUpDown_entityType = new System.Windows.Forms.NumericUpDown();
             this.numericUpDown_entityY = new System.Windows.Forms.NumericUpDown();
@@ -41,6 +42,11 @@
             this.comboBox_variety = new System.Windows.Forms.ComboBox();
             this.label_address = new System.Windows.Forms.Label();
             this.label3 = new System.Windows.Forms.Label();
+            this.button_mirrorX = new System.Windows.Forms.Button();
+            this.timer1 = new System.Windows.Forms.Timer(this.components);
+            this.checkBox_hidden = new System.Windows.Forms.CheckBox();
+            this.button_shiftDown = new System.Windows.Forms.Button();
+            this.button_shiftUp = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_entityType)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_entityY)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_entityX)).BeginInit();
@@ -69,7 +75,7 @@
             0});
             this.numericUpDown_entityType.Location = new System.Drawing.Point(378, 47);
             this.numericUpDown_entityType.Maximum = new decimal(new int[] {
-            254,
+            258,
             0,
             0,
             0});
@@ -115,7 +121,7 @@
             // 
             // button_apply
             // 
-            this.button_apply.Location = new System.Drawing.Point(396, 170);
+            this.button_apply.Location = new System.Drawing.Point(396, 162);
             this.button_apply.Name = "button_apply";
             this.button_apply.Size = new System.Drawing.Size(75, 23);
             this.button_apply.TabIndex = 5;
@@ -126,7 +132,7 @@
             // pictureBox_banana
             // 
             this.pictureBox_banana.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.pictureBox_banana.Location = new System.Drawing.Point(347, 245);
+            this.pictureBox_banana.Location = new System.Drawing.Point(347, 267);
             this.pictureBox_banana.Name = "pictureBox_banana";
             this.pictureBox_banana.Size = new System.Drawing.Size(135, 151);
             this.pictureBox_banana.TabIndex = 6;
@@ -173,7 +179,7 @@
             this.comboBox_variety.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.comboBox_variety.Font = new System.Drawing.Font("Microsoft Sans Serif", 16F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.comboBox_variety.FormattingEnabled = true;
-            this.comboBox_variety.Location = new System.Drawing.Point(361, 408);
+            this.comboBox_variety.Location = new System.Drawing.Point(361, 430);
             this.comboBox_variety.Name = "comboBox_variety";
             this.comboBox_variety.Size = new System.Drawing.Size(121, 33);
             this.comboBox_variety.TabIndex = 19;
@@ -182,7 +188,7 @@
             // label_address
             // 
             this.label_address.AutoSize = true;
-            this.label_address.Location = new System.Drawing.Point(347, 13);
+            this.label_address.Location = new System.Drawing.Point(368, 10);
             this.label_address.Name = "label_address";
             this.label_address.Size = new System.Drawing.Size(35, 13);
             this.label_address.TabIndex = 20;
@@ -191,18 +197,67 @@
             // label3
             // 
             this.label3.AutoSize = true;
-            this.label3.Location = new System.Drawing.Point(360, 196);
+            this.label3.Location = new System.Drawing.Point(360, 188);
             this.label3.Name = "label3";
             this.label3.Size = new System.Drawing.Size(112, 26);
             this.label3.TabIndex = 21;
             this.label3.Text = "Uses computer values\r\ne.g. (0,0) is top left";
+            // 
+            // button_mirrorX
+            // 
+            this.button_mirrorX.Location = new System.Drawing.Point(246, 0);
+            this.button_mirrorX.Name = "button_mirrorX";
+            this.button_mirrorX.Size = new System.Drawing.Size(75, 23);
+            this.button_mirrorX.TabIndex = 22;
+            this.button_mirrorX.Text = "Mirror X";
+            this.button_mirrorX.UseVisualStyleBackColor = true;
+            this.button_mirrorX.Click += new System.EventHandler(this.button_mirrorX_Click);
+            // 
+            // timer1
+            // 
+            this.timer1.Enabled = true;
+            this.timer1.Tick += new System.EventHandler(this.timer1_Tick);
+            // 
+            // checkBox_hidden
+            // 
+            this.checkBox_hidden.AutoSize = true;
+            this.checkBox_hidden.Location = new System.Drawing.Point(391, 231);
+            this.checkBox_hidden.Name = "checkBox_hidden";
+            this.checkBox_hidden.Size = new System.Drawing.Size(60, 17);
+            this.checkBox_hidden.TabIndex = 23;
+            this.checkBox_hidden.Text = "Hidden";
+            this.checkBox_hidden.UseVisualStyleBackColor = true;
+            // 
+            // button_shiftDown
+            // 
+            this.button_shiftDown.Location = new System.Drawing.Point(339, 49);
+            this.button_shiftDown.Name = "button_shiftDown";
+            this.button_shiftDown.Size = new System.Drawing.Size(23, 23);
+            this.button_shiftDown.TabIndex = 30;
+            this.button_shiftDown.Text = "V";
+            this.button_shiftDown.UseVisualStyleBackColor = true;
+            this.button_shiftDown.Click += new System.EventHandler(this.button_shiftDown_Click);
+            // 
+            // button_shiftUp
+            // 
+            this.button_shiftUp.Location = new System.Drawing.Point(339, 5);
+            this.button_shiftUp.Name = "button_shiftUp";
+            this.button_shiftUp.Size = new System.Drawing.Size(23, 23);
+            this.button_shiftUp.TabIndex = 29;
+            this.button_shiftUp.Text = "^";
+            this.button_shiftUp.UseVisualStyleBackColor = true;
+            this.button_shiftUp.Click += new System.EventHandler(this.button_shiftUp_Click);
             // 
             // BananaEdit
             // 
             this.AcceptButton = this.button_apply;
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(483, 450);
+            this.ClientSize = new System.Drawing.Size(483, 472);
+            this.Controls.Add(this.button_shiftDown);
+            this.Controls.Add(this.button_shiftUp);
+            this.Controls.Add(this.checkBox_hidden);
+            this.Controls.Add(this.button_mirrorX);
             this.Controls.Add(this.label3);
             this.Controls.Add(this.label_address);
             this.Controls.Add(this.comboBox_variety);
@@ -246,5 +301,10 @@
         private System.Windows.Forms.ComboBox comboBox_variety;
         private System.Windows.Forms.Label label_address;
         private System.Windows.Forms.Label label3;
+        private System.Windows.Forms.Button button_mirrorX;
+        private System.Windows.Forms.Timer timer1;
+        private System.Windows.Forms.CheckBox checkBox_hidden;
+        private System.Windows.Forms.Button button_shiftDown;
+        private System.Windows.Forms.Button button_shiftUp;
     }
 }

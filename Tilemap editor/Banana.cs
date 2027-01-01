@@ -24,6 +24,7 @@ namespace Tilemap_editor
         string str;
         private int x_displacement;
         private int y_displacement;
+        public int hidden = 0;
 
         public Banana(Int32 address, ROM rom, DKCLevel level, int index)
         {
@@ -47,7 +48,7 @@ namespace Tilemap_editor
 
             using (Graphics g = Graphics.FromImage(bmp))
             {
-                x_displacement = x;
+                x_displacement = x - xLvlStart;
                 if (rom.IsVertical(lvlCode))
                 {
                     y_displacement = GetVerticalDisplacement(y);
@@ -61,7 +62,9 @@ namespace Tilemap_editor
                 var index = GetTypeIndex();
                 try
                 {
-                    g.DrawImage(Global.bananaImg[index], x_displacement, y_displacement);
+                    //bananas = thisLevel.bananaPatterns.Select(_ => _.bmp).ToList();
+
+                    g.DrawImage(Global.bananaPatterns.Select(_ => _.bmp).ToList()[index], x_displacement, y_displacement);
                 }
                 catch { }
                 //g.FillRectangle(new SolidBrush(Color.Black), x_displacement, y_displacement, 50, 50);
@@ -107,24 +110,36 @@ namespace Tilemap_editor
             b2 = rom.Read8(address + 2);
             b3 = rom.Read8(address + 3);
 
-            // bbbbbbbb yyyyyybb xxxyyyyy xxxxxxxx (base 2)
-            type = ((b0 & 0xff) << 0) | ((b1 & 0x3) << 8);
-            int xLo = b2 >> 5;
-            int xHi = b3 << 3;
-            x = xLo | xHi;
-            int yLo = b1 >> 2;
-            int yHi = (b2 & 0x1f) << 6;
-            y = yLo | yHi;
-            x *= 8;
-            y *= 8;
-            //y = ((b1 & 0xfc) >> 2) | ((b2 & 0x1f) << 6);
+            //// bbbbbbbb yyyyyybb xxxyyyyy xxxxxxxx (base 2)
+            //type = ((b0 & 0xff) << 0) | ((b1 & 0x3) << 8);
+            //int xLo = b2 >> 5;
+            //int xHi = b3 << 3;
+            //x = xLo | xHi;
+            //int yLo = b1 >> 2;
+            //int yHi = (b2 & 0x1f) << 6;
+            //y = yLo | yHi;
+            //x *= 8;
+            //y *= 8;
+            ////y = ((b1 & 0xfc) >> 2) | ((b2 & 0x1f) << 6);
+            hidden = b0 & 1;
+            type = ((b0 & 0xfe) << 0) | ((b1 & 0x3) << 8);
+            int tempX = ((b2 & 0xe0) << 0) | ((b3 & 0xff) << 8);
+            int tempY = ((b1 & 0xfc) << 0) | ((b2 & 0x1f) << 8);
+
+            x = tempX / 4 + xLvlStart;
+            y = tempY * 2;
 
 
         }
         public void WriteAllToROM ()
         {
             // bbbbbbbb yyyyyybb xxxyyyyy xxxxxxxx (base 2)
+            //var writeType = type & 0x3fe;
+            //var writeX = (x / 8) & 0x7ff;
+            //var writeY = (y / 8) & 0x3ffff;
+            x -= xLvlStart;
             var writeType = type & 0x3fe;
+            writeType |= hidden;
             var writeX = (x / 8) & 0x7ff;
             var writeY = (y / 8) & 0x3ffff;
             var test = writeY * 8;
@@ -137,7 +152,8 @@ namespace Tilemap_editor
             List<byte> @return = new List<byte>();
             // bbbbbbbb yyyyyybb xxxyyyyy xxxxxxxx (base 2)
             var writeType = type & 0x3fe;
-            var writeX = (x / 8) & 0x7ff;
+            writeType |= hidden;
+            var writeX = ((x - xLvlStart) / 8) & 0x7ff;
             var writeY = (y / 8) & 0x3ffff;
             var test = writeY * 8;
             var value = (writeType << 0) | (writeY << 10) | (writeX << 21);
